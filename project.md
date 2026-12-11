@@ -29,8 +29,10 @@ de API depois.
 | Backend       | Nenhum — dados mockados e `localStorage`                        |
 | Pagamento     | Pix + cartão, fluxo simulado (QR fake, sem gateway)             |
 | Cestas        | Assinatura semanal (CSA) com pausar/cancelar                    |
-| Mapa          | Leaflet com tiles OpenStreetMap e coordenadas mockadas          |
+| Mapa          | Leaflet + Carto Positron: fundo branco, ruas cinza, detalhes esmeralda |
 | Notificações  | Somente no site (sino + central de notificações)                |
+| Logo          | Wordmark SVG próprio (tomate + broto), em esmeralda e tomate     |
+| Fotos         | Fotos reais de bancos livres (Unsplash, Wikimedia, StockSnap), salvas em `public/photos` (40 imagens) |
 
 ### Paleta
 
@@ -144,7 +146,7 @@ Como não há backend, cada tela funciona com dados locais:
 
 | Área            | Simulação                                                          |
 | --------------- | ------------------------------------------------------------------ |
-| Catálogo        | JSON em `src/mocks/`: 12 produtores, 60 produtos, 6 cestas, imagens locais |
+| Catálogo        | JSON em `src/mocks/`: 12 produtores, 60 produtos, 6 cestas; fotos reais em `public/photos` (40 imagens, 9 MB) |
 | Autenticação    | Login fake (qualquer e-mail/senha válidos); botões "entrar como comprador/produtor/entregador/admin" |
 | Sessão          | Usuário e carrinho em `localStorage`; logout limpa tudo             |
 | Pedidos         | Criados no checkout e salvos; status evoluem por ações manuais (aceitar, sair para entrega, entregue) |
@@ -307,11 +309,11 @@ Regras centrais:
 
 ---
 
-## 10. Em aberto
+## 10. Decidido na v1
 
-- [ ] Imagens dos produtos: fotos reais (Unsplash/Pexels) ou placeholders
-      gerados? Preciso saber antes de montar os mocks.
-- [ ] Tem alguma marca/logo pronta ou eu crio um wordmark "Hora da Feira"?
-- [ ] Leaflet: tiles OSM padrão ou estilo mais limpo (Carto/Stadia)?
-- [ ] Quando o backend existir, o `services/` já está preparado para trocar o
-      mock cliente por HTTP — confirmar contrato de API depois.
+- Fotos reais de bancos livres (Unsplash, Wikimedia Commons, StockSnap), com
+  créditos e licenças em `public/photos/CREDITS.md`.
+- Logo em SVG, entregue em `src/assets/brand/` (lockup horizontal, símbolo e favicon).
+- Mapa Carto Positron (`light_all`) com marcadores, rota e controles em esmeralda;
+  ruas cinza, fundo branco. Se precisar de verde nas áreas verdes do mapa,
+  trocar por MapLibre com estilo customizado na fase 2.
