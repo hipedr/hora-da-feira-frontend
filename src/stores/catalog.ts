@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { baskets, categories, producers, products, findProducer, producerOf } from '@/mocks/data'
+import { baskets, categories, producers, products, producerOf } from '@/mocks/data'
 import type { Product, ProductWithProducer, Producer } from '@/types'
 
 export const useCatalogStore = defineStore('catalog', () => {
@@ -14,14 +14,18 @@ export const useCatalogStore = defineStore('catalog', () => {
     producer: producerOf(product),
   })
 
+  const activeProducts = computed(() =>
+    allProducts.value.filter((product) => product.active !== false),
+  )
+
   const featuredProducts = computed(() =>
-    [...allProducts.value]
+    [...activeProducts.value]
       .sort((a, b) => b.rating - a.rating)
       .slice(0, 8)
       .map(withProducer),
   )
 
-  const allWithProducer = computed(() => allProducts.value.map(withProducer))
+  const allWithProducer = computed(() => activeProducts.value.map(withProducer))
 
   const topProducers = computed(() =>
     [...allProducers.value].sort((a, b) => b.rating - a.rating).slice(0, 4),
@@ -30,10 +34,10 @@ export const useCatalogStore = defineStore('catalog', () => {
   const productBySlug = (slug: string) => allProducts.value.find((p) => p.slug === slug)
   const productById = (id: string) => allProducts.value.find((p) => p.id === id)
   const producerBySlug = (slug: string) => allProducers.value.find((p) => p.slug === slug)
-  const producerById = (id: string) => findProducer(id)
+  const producerById = (id: string) => allProducers.value.find((p) => p.id === id)
 
   const productsByProducer = (producerId: string) =>
-    allProducts.value.filter((p) => p.producerId === producerId)
+    activeProducts.value.filter((p) => p.producerId === producerId)
 
   const relatedProducts = (product: Product) =>
     allProducts.value

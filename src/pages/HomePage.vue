@@ -313,7 +313,7 @@ const faq = [
       <div class="container-page">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <BaseBadge tone="brand" class="bg-brand-800 text-brand-100 ring-brand-700">Gente da terra</BaseBadge>
+            <BaseBadge tone="inverse">Gente da terra</BaseBadge>
             <h2 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Quem colhe o que você come</h2>
             <p class="mt-1 max-w-xl text-sm text-brand-100">
               Produtores verificados, com história, certificações e avaliações reais.

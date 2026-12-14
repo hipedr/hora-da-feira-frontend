@@ -4,13 +4,21 @@ import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import App from './App.vue'
 import router from './router'
+import { useProducerStore } from '@/stores/producer'
 import '@/styles/main.css'
 import 'leaflet/dist/leaflet.css'
 
 library.add()
 
-createApp(App)
-  .use(createPinia())
-  .use(router)
-  .component('FontAwesomeIcon', FontAwesomeIcon)
-  .mount('#app')
+const pinia = createPinia()
+const app = createApp(App)
+
+app.use(pinia)
+
+// Aplica no catálogo público os ajustes salvos pelo painel do produtor
+// (preço, estoque, status, produtos, cestas e perfil da fazenda).
+useProducerStore(pinia)
+
+app.use(router)
+app.component('FontAwesomeIcon', FontAwesomeIcon)
+app.mount('#app')

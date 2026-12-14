@@ -5,26 +5,31 @@ import QRCode from 'qrcode'
 import {
   faArrowRight,
   faCheck,
-  faCircleCheck,
   faCreditCard,
   faLock,
   faSeedling,
   faStore,
   faTruckFast,
 } from '@fortawesome/free-solid-svg-icons'
+import type { OrderItem } from '@/types'
+import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
+import { useCatalogStore } from '@/stores/catalog'
+import { useOrdersStore } from '@/stores/orders'
+import { useProfileStore } from '@/stores/profile'
 import { brl } from '@/services/format'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
+const auth = useAuthStore()
 const cart = useCartStore()
+const catalog = useCatalogStore()
+const orders = useOrdersStore()
+const profile = useProfileStore()
 const router = useRouter()
 
 const mode = ref<'delivery' | 'pickup'>('delivery')
 const payment = ref<'pix' | 'card'>('pix')
-const placed = ref(false)
-const orderId = ref('')
-const orderTotal = ref(0)
 
 const form = ref({
   name: '',
@@ -36,6 +41,11 @@ const form = ref({
   complement: '',
   window: 'manha',
 })
+
+if (auth.user) {
+  form.value.name = auth.user.name
+  form.value.email = auth.user.email
+}
 
 const card = ref({ number: '', name: '', expiry: '', cvv: '' })
 const errors = ref<Record<string, string>>({})
@@ -125,11 +135,66 @@ async function copyPix() {
 function submit() {
   if (!cart.items.length) return
   if (!validate()) return
-  orderTotal.value = total.value
-  orderId.value = `HDF-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`
-  placed.value = true
+
+  const items: OrderItem[] = cart.items.map(({ product, qty }) => ({
+    productId: product.id,
+    name: product.name,
+    unit: product.unit,
+    price: product.price,
+    qty,
+    image: product.image,
+    producerId: product.producerId,
+    producerName: catalog.producerById(product.producerId)?.name ?? '',
+  }))
+
+  const address =
+    mode.value === 'delivery'
+      ? {
+          cep: form.value.cep,
+          street: form.value.address,
+          number: form.value.number,
+          complement: form.value.complement,
+          city: 'São Paulo',
+          state: 'SP',
+        }
+      : null
+
+  if (address) {
+    const exists = profile.addresses.some(
+      (saved) =>
+        saved.cep === address.cep &&
+        saved.street === address.street &&
+        saved.number === address.number,
+    )
+    if (!exists) {
+      profile.addAddress({
+        ...address,
+        label: profile.addresses.length === 0 ? 'Casa' : 'Endereço',
+        isDefault: profile.addresses.length === 0,
+      })
+    }
+  }
+
+  const order = orders.create({
+    items,
+    customer: {
+      name: form.value.name.trim(),
+      email: form.value.email.trim(),
+      phone: form.value.phone,
+    },
+    address,
+    fulfillment: mode.value,
+    payment: payment.value,
+    windowLabel: windows.find((item) => item.value === form.value.window)?.label ?? '',
+    pickupProducerId:
+      mode.value === 'pickup' ? (items[0]?.producerId ?? null) : null,
+    subtotal: cart.subtotal,
+    deliveryFee: deliveryFee.value,
+    total: total.value,
+  })
+
   cart.clear()
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  router.push({ name: 'pedido-confirmacao', params: { id: order.id } })
 }
 </script>
 
@@ -143,60 +208,8 @@ function submit() {
       <span class="text-gray-700">Checkout</span>
     </nav>
 
-    <!-- Sucesso -->
-    <div v-if="placed" class="mx-auto mt-8 max-w-2xl rounded-[1.75rem] border border-brand-100 bg-white p-8 text-center shadow-soft">
-      <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-600 text-2xl text-white">
-        <font-awesome-icon :icon="faCircleCheck" />
-      </span>
-      <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">Pedido confirmado!</h1>
-      <p class="mt-1 text-sm text-gray-600">
-        Tudo certo, {{ form.name.split(' ')[0] || 'comprador' }}. Seu pedido
-        <strong class="text-gray-900">#{{ orderId }}</strong> foi registrado.
-      </p>
-
-      <div class="mt-6 rounded-card border border-brand-100 bg-brand-50/60 p-5 text-left">
-        <dl class="space-y-2 text-sm">
-          <div class="flex justify-between">
-            <dt class="text-gray-600">Total pago</dt>
-            <dd class="font-extrabold text-gray-900">{{ brl(orderTotal) }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-gray-600">Recebimento</dt>
-            <dd class="font-medium text-gray-900">
-              {{ mode === 'pickup' ? 'Retirada na fazenda' : windows.find((w) => w.value === form.window)?.label }}
-            </dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-gray-600">Pagamento</dt>
-            <dd class="font-medium text-gray-900">{{ payment === 'pix' ? 'Pix (simulado)' : 'Cartão (simulado)' }}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <p class="mt-4 text-xs leading-relaxed text-gray-500">
-        Este é um protótipo de frontend: nenhuma cobrança foi feita e nenhum e-mail foi enviado.
-        O pedido fica salvo apenas neste navegador.
-      </p>
-
-      <div class="mt-6 flex flex-wrap justify-center gap-3">
-        <RouterLink
-          to="/mercado"
-          class="inline-flex h-11 items-center gap-2 rounded-full bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          Continuar comprando
-          <font-awesome-icon :icon="faArrowRight" />
-        </RouterLink>
-        <RouterLink
-          to="/"
-          class="inline-flex h-11 items-center rounded-full border border-gray-200 px-5 text-sm font-semibold text-gray-700 hover:border-brand-300"
-        >
-          Voltar ao início
-        </RouterLink>
-      </div>
-    </div>
-
     <!-- Checkout -->
-    <div v-else-if="cart.items.length">
+    <div v-if="cart.items.length">
       <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 class="text-3xl font-extrabold tracking-tight text-gray-900">Finalizar compra</h1>

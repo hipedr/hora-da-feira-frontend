@@ -96,6 +96,12 @@ async function submit() {
           </BaseButton>
         </form>
 
+        <p class="mt-3 text-right text-xs">
+          <RouterLink to="/recuperar-senha" class="font-medium text-brand-700 hover:underline">
+            Esqueci minha senha
+          </RouterLink>
+        </p>
+
         <div class="mt-6 border-t border-gray-100 pt-4">
           <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Contas de demonstração · senha demo123</p>
           <div class="mt-2 grid grid-cols-2 gap-2">
@@ -114,7 +120,9 @@ async function submit() {
 
         <p class="mt-5 text-center text-xs text-gray-500">
           Ainda não tem conta?
-          <span class="font-medium text-brand-700">Cadastro na próxima fase do protótipo.</span>
+          <RouterLink to="/cadastrar" class="font-semibold text-brand-700 hover:underline">
+            Criar conta grátis
+          </RouterLink>
         </p>
       </div>
 

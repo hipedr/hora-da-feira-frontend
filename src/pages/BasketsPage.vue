@@ -7,28 +7,20 @@ import {
   faCheck,
   faLeaf,
   faPause,
+  faPlay,
   faTruckFast,
 } from '@fortawesome/free-solid-svg-icons'
 import { useCatalogStore } from '@/stores/catalog'
 import { useAuthStore } from '@/stores/auth'
+import { useSubscriptionsStore } from '@/stores/subscriptions'
 import { brl } from '@/services/format'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 
-const STORAGE_KEY = 'hdf.baskets.v1'
 const catalog = useCatalogStore()
 const auth = useAuthStore()
+const subscriptions = useSubscriptionsStore()
 const router = useRouter()
 
-function load(): string[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as string[]) : []
-  } catch {
-    return []
-  }
-}
-
-const subscribed = ref<string[]>(load())
 const notice = ref('')
 
 const baskets = computed(() =>
@@ -38,8 +30,17 @@ const baskets = computed(() =>
   })),
 )
 
-function isSubscribed(id: string) {
-  return subscribed.value.includes(id)
+const isSubscribed = (id: string) => subscriptions.isActive(id)
+const isPaused = (id: string) => subscriptions.isPaused(id)
+
+function ctaLabel(id: string) {
+  if (!isSubscribed(id)) return 'Assinar'
+  return isPaused(id) ? 'Retomar' : 'Pausar'
+}
+
+function ctaIcon(id: string) {
+  if (!isSubscribed(id)) return faArrowRight
+  return isPaused(id) ? faPlay : faPause
 }
 
 function subscribe(id: string) {
@@ -47,13 +48,17 @@ function subscribe(id: string) {
     router.push({ name: 'entrar', query: { redirect: '/cestas' } })
     return
   }
-  subscribed.value = isSubscribed(id)
-    ? subscribed.value.filter((item) => item !== id)
-    : [...subscribed.value, id]
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(subscribed.value))
-  notice.value = isSubscribed(id)
-    ? 'Assinatura ativada. Você recebe toda semana e pode pausar quando quiser.'
-    : 'Assinatura pausada. Sua cesta volta quando você quiser.'
+  const wasPaused = isPaused(id)
+  const wasActive = isSubscribed(id)
+  const state = subscriptions.toggle(id)
+  notice.value =
+    state === 'paused'
+      ? 'Assinatura pausada. Sua cesta volta quando você quiser.'
+      : wasPaused
+        ? 'Assinatura retomada. A próxima entrega já está confirmada.'
+        : wasActive
+          ? 'Assinatura atualizada.'
+          : 'Assinatura ativada. Você recebe toda semana e pode pausar quando quiser.'
   window.setTimeout(() => (notice.value = ''), 4000)
 }
 
@@ -68,7 +73,7 @@ const steps = [
   <div>
     <section class="bg-brand-900 py-12 text-white lg:py-16">
       <div class="container-page">
-        <BaseBadge tone="brand" class="bg-brand-800 text-brand-100 ring-brand-700">
+        <BaseBadge tone="inverse">
           <font-awesome-icon :icon="faCalendarCheck" />
           Assinatura semanal
         </BaseBadge>
@@ -103,6 +108,20 @@ const steps = [
         {{ notice }}
       </div>
 
+      <div
+        v-if="subscriptions.count"
+        class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-brand-100 bg-brand-50/60 px-4 py-3 text-sm text-brand-900"
+      >
+        <p>
+          Você acompanha <strong>{{ subscriptions.count }}</strong>
+          {{ subscriptions.count === 1 ? 'cesta' : 'cestas' }}
+          ({{ subscriptions.runningCount }} {{ subscriptions.runningCount === 1 ? 'ativa' : 'ativas' }}).
+        </p>
+        <RouterLink to="/conta/assinatura" class="font-semibold text-brand-700 hover:underline">
+          Gerenciar assinaturas
+        </RouterLink>
+      </div>
+
       <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <article
           v-for="basket in baskets"
@@ -114,9 +133,9 @@ const steps = [
             <BaseBadge tone="brand" class="absolute left-3 top-3 bg-white/95 ring-0">
               {{ basket.frequency }}
             </BaseBadge>
-            <BaseBadge v-if="isSubscribed(basket.id)" tone="brand" class="absolute right-3 top-3">
-              <font-awesome-icon :icon="faCheck" />
-              Ativa
+            <BaseBadge v-if="isSubscribed(basket.id)" :tone="isPaused(basket.id) ? 'neutral' : 'brand'" class="absolute right-3 top-3">
+              <font-awesome-icon :icon="isPaused(basket.id) ? faPause : faCheck" />
+              {{ isPaused(basket.id) ? 'Pausada' : 'Ativa' }}
             </BaseBadge>
           </div>
 
@@ -157,14 +176,14 @@ const steps = [
                 type="button"
                 class="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition"
                 :class="
-                  isSubscribed(basket.id)
+                  isSubscribed(basket.id) && !isPaused(basket.id)
                     ? 'border border-tomato-200 bg-tomato-50 text-tomato-700'
                     : 'bg-brand-600 text-white hover:bg-brand-700'
                 "
                 @click="subscribe(basket.id)"
               >
-                <font-awesome-icon :icon="isSubscribed(basket.id) ? faPause : faArrowRight" />
-                {{ isSubscribed(basket.id) ? 'Pausar' : 'Assinar' }}
+                <font-awesome-icon :icon="ctaIcon(basket.id)" />
+                {{ ctaLabel(basket.id) }}
               </button>
             </div>
           </div>

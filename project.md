@@ -29,7 +29,7 @@ de API depois.
 | Backend       | Nenhum — dados mockados e `localStorage`                        |
 | Pagamento     | Pix + cartão, fluxo simulado (QR fake, sem gateway)             |
 | Cestas        | Assinatura semanal (CSA) com pausar/cancelar                    |
-| Mapa          | Leaflet + Carto Positron: fundo branco, ruas cinza, detalhes esmeralda |
+| Mapa          | Leaflet + Esri Light Gray (fundo branco, ruas cinza, detalhes esmeralda). O CARTO Positron passou a exigir chave de API, então usamos o Esri Light Gray, visual equivalente |
 | Notificações  | Somente no site (sino + central de notificações)                |
 | Logo          | Wordmark SVG próprio (tomate + broto), em esmeralda e tomate     |
 | Fotos         | Fotos reais de bancos livres (Unsplash, Wikimedia, StockSnap), salvas em `public/photos` (40 imagens) |

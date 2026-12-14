@@ -6,6 +6,7 @@ import {
   faBell,
   faCartShopping,
   faChevronDown,
+  faChevronRight,
   faMagnifyingGlass,
   faRightFromBracket,
   faUser,
@@ -15,6 +16,7 @@ import logoMark from '@/assets/brand/logo-mark.svg'
 import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useNotificationsStore } from '@/stores/notifications'
+import type { AppNotification } from '@/stores/notifications'
 import { initials } from '@/services/format'
 
 const route = useRoute()
@@ -45,6 +47,12 @@ function logout() {
   auth.logout()
   userMenu.value = false
   router.push('/')
+}
+
+function openNotification(item: AppNotification) {
+  notifications.markRead(item.id)
+  bellMenu.value = false
+  if (item.to) router.push(item.to)
 }
 
 function onDocumentClick(event: MouseEvent) {
@@ -137,20 +145,30 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
               </button>
             </div>
             <ul class="max-h-80 divide-y divide-gray-50 overflow-y-auto">
-              <li
-                v-for="item in notifications.items"
-                :key="item.id"
-                class="flex gap-3 px-4 py-3 text-left"
-                :class="item.read ? 'opacity-60' : 'bg-brand-50/40'"
-              >
-                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="item.read ? 'bg-gray-300' : 'bg-tomato-500'" />
-                <div>
-                  <p class="text-sm font-medium text-gray-900">{{ item.title }}</p>
-                  <p class="mt-0.5 text-xs leading-relaxed text-gray-600">{{ item.body }}</p>
-                  <p class="mt-1 text-[11px] text-gray-400">{{ item.time }}</p>
-                </div>
+              <li v-for="item in notifications.sorted" :key="item.id">
+                <button
+                  type="button"
+                  class="flex w-full gap-3 px-4 py-3 text-left transition hover:bg-gray-50"
+                  :class="item.read ? 'opacity-60' : 'bg-brand-50/40'"
+                  @click="openNotification(item)"
+                >
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="item.read ? 'bg-gray-300' : 'bg-tomato-500'" />
+                  <span class="min-w-0">
+                    <span class="block text-sm font-medium text-gray-900">{{ item.title }}</span>
+                    <span class="mt-0.5 block text-xs leading-relaxed text-gray-600">{{ item.body }}</span>
+                    <span class="mt-1 block text-[11px] text-gray-400">{{ item.time }}</span>
+                  </span>
+                </button>
               </li>
             </ul>
+            <RouterLink
+              to="/notificacoes"
+              class="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+              @click="bellMenu = false"
+            >
+              Ver todas as notificações
+              <font-awesome-icon :icon="faChevronRight" class="text-[10px]" />
+            </RouterLink>
           </div>
         </div>
 
@@ -187,6 +205,46 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
             class="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-card border border-gray-100 bg-white p-1 shadow-lift"
           >
             <p class="px-3 py-2 text-xs text-gray-500">{{ auth.user!.email }}</p>
+            <RouterLink
+              :to="{ name: 'conta' }"
+              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              @click="userMenu = false"
+            >
+              <font-awesome-icon :icon="faUser" class="text-xs" />
+              Minha conta
+            </RouterLink>
+            <RouterLink
+              to="/conta/assinatura"
+              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              @click="userMenu = false"
+            >
+              <font-awesome-icon :icon="faCartShopping" class="text-xs" />
+              Minhas assinaturas
+            </RouterLink>
+            <RouterLink
+              to="/notificacoes"
+              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              @click="userMenu = false"
+            >
+              <font-awesome-icon :icon="faBell" class="text-xs" />
+              Notificações
+              <span
+                v-if="notifications.unread"
+                class="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-tomato-500 px-1 text-[10px] font-bold text-white"
+              >
+                {{ notifications.unread }}
+              </span>
+            </RouterLink>
+            <RouterLink
+              v-if="auth.user?.role === 'producer'"
+              to="/produtor"
+              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              @click="userMenu = false"
+            >
+              <font-awesome-icon :icon="faChevronRight" class="text-[10px]" />
+              Painel do produtor
+            </RouterLink>
+            <div class="my-1 border-t border-gray-100" />
             <button
               class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
               @click="logout"

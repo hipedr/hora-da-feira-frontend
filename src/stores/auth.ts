@@ -55,10 +55,35 @@ export const useAuthStore = defineStore('auth', () => {
     return true
   }
 
+  function persist(session: SessionUser) {
+    user.value = session
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+  }
+
+  /** Cadastro simulado: cria uma sessão local de comprador. */
+  function register(name: string, email: string) {
+    persist({
+      id: `u-${Date.now()}`,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      role: 'buyer',
+    })
+  }
+
   function logout() {
     user.value = null
     localStorage.removeItem(STORAGE_KEY)
   }
 
-  return { user, loading, error, isLoggedIn, firstName, login, logout, demoAccounts }
+  return {
+    user,
+    loading,
+    error,
+    isLoggedIn,
+    firstName,
+    login,
+    register,
+    logout,
+    demoAccounts,
+  }
 })

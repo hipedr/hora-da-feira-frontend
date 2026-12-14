@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -55,10 +56,123 @@ const router = createRouter({
           meta: { title: 'Checkout — Hora da Feira' },
         },
         {
+          path: 'pedido/:id/confirmacao',
+          name: 'pedido-confirmacao',
+          component: () => import('@/pages/OrderConfirmationPage.vue'),
+          meta: { title: 'Pedido confirmado — Hora da Feira' },
+        },
+        {
+          path: 'pedido/:id',
+          name: 'pedido',
+          component: () => import('@/pages/OrderTrackingPage.vue'),
+          meta: { title: 'Acompanhar pedido — Hora da Feira' },
+        },
+        {
+          path: 'conta',
+          name: 'conta',
+          component: () => import('@/pages/AccountPage.vue'),
+          meta: { title: 'Minha conta — Hora da Feira', requiresAuth: true },
+        },
+        {
+          path: 'conta/assinatura',
+          name: 'conta-assinatura',
+          component: () => import('@/pages/SubscriptionPage.vue'),
+          meta: { title: 'Minhas assinaturas — Hora da Feira', requiresAuth: true },
+        },
+        {
+          path: 'favoritos',
+          redirect: { name: 'conta', query: { aba: 'favoritos' } },
+        },
+        {
+          path: 'notificacoes',
+          name: 'notificacoes',
+          component: () => import('@/pages/NotificationsPage.vue'),
+          meta: { title: 'Notificações — Hora da Feira' },
+        },
+        {
           path: 'entrar',
           name: 'entrar',
           component: () => import('@/pages/LoginPage.vue'),
           meta: { title: 'Entrar — Hora da Feira' },
+        },
+        {
+          path: 'cadastrar',
+          name: 'cadastrar',
+          component: () => import('@/pages/RegisterPage.vue'),
+          meta: { title: 'Criar conta — Hora da Feira' },
+        },
+        {
+          path: 'recuperar-senha',
+          name: 'recuperar-senha',
+          component: () => import('@/pages/RecoverPasswordPage.vue'),
+          meta: { title: 'Recuperar senha — Hora da Feira' },
+        },
+        {
+          path: 'seja-produtor',
+          name: 'seja-produtor',
+          component: () => import('@/pages/BeAProducerPage.vue'),
+          meta: { title: 'Seja produtor — Hora da Feira' },
+        },
+        {
+          path: 'produtor',
+          component: () => import('@/layouts/ProducerLayout.vue'),
+          meta: { requiresAuth: true, requiresProducer: true },
+          children: [
+            {
+              path: '',
+              name: 'produtor-painel',
+              component: () => import('@/pages/producer/ProducerDashboardPage.vue'),
+              meta: { title: 'Painel do produtor — Hora da Feira' },
+            },
+            {
+              path: 'pedidos',
+              name: 'produtor-pedidos',
+              component: () => import('@/pages/producer/ProducerOrdersPage.vue'),
+              meta: { title: 'Pedidos do produtor — Hora da Feira' },
+            },
+            {
+              path: 'pedidos/:id',
+              name: 'produtor-pedido',
+              component: () => import('@/pages/producer/ProducerOrderDetailPage.vue'),
+              meta: { title: 'Detalhe do pedido — Hora da Feira' },
+            },
+            {
+              path: 'produtos',
+              name: 'produtor-produtos',
+              component: () => import('@/pages/producer/ProducerProductsPage.vue'),
+              meta: { title: 'Meus produtos — Hora da Feira' },
+            },
+            {
+              path: 'produtos/novo',
+              name: 'produtor-produto-novo',
+              component: () => import('@/pages/producer/ProducerProductFormPage.vue'),
+              meta: { title: 'Novo produto — Hora da Feira' },
+            },
+            {
+              path: 'produtos/:id/editar',
+              name: 'produtor-produto-editar',
+              component: () => import('@/pages/producer/ProducerProductFormPage.vue'),
+              meta: { title: 'Editar produto — Hora da Feira' },
+            },
+            {
+              path: 'cestas',
+              name: 'produtor-cestas',
+              component: () => import('@/pages/producer/ProducerBasketsPage.vue'),
+              meta: { title: 'Cestas do produtor — Hora da Feira' },
+            },
+            {
+              path: 'cestas/nova',
+              name: 'produtor-cesta-nova',
+              component: () => import('@/pages/producer/ProducerBasketFormPage.vue'),
+              meta: { title: 'Nova cesta — Hora da Feira' },
+            },
+            {
+              path: 'perfil',
+              name: 'produtor-perfil',
+              component: () => import('@/pages/producer/ProducerProfilePage.vue'),
+              meta: { title: 'Perfil da fazenda — Hora da Feira' },
+            },
+          ],
         },
         {
           path: ':pathMatch(.*)*',
@@ -69,6 +183,17 @@ const router = createRouter({
       ],
     },
   ],
+})
+
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth && !auth.isLoggedIn) {
+    return { name: 'entrar', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresProducer && auth.user?.role !== 'producer') {
+    return { name: 'home' }
+  }
+  return true
 })
 
 router.afterEach((to) => {

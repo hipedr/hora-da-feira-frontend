@@ -1,22 +1,36 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { faCheck, faHeart, faLeaf, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons'
 import type { ProductWithProducer } from '@/types'
 import { brl } from '@/services/format'
 import { categoryIcon } from '@/services/icons'
+import { useAuthStore } from '@/stores/auth'
 import { useCartStore } from '@/stores/cart'
 import { useCatalogStore } from '@/stores/catalog'
+import { useProfileStore } from '@/stores/profile'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import StarRating from '@/components/ui/StarRating.vue'
 
 const props = defineProps<{ product: ProductWithProducer }>()
 
+const router = useRouter()
+const auth = useAuthStore()
 const cart = useCartStore()
 const catalog = useCatalogStore()
-const saved = ref(false)
+const profile = useProfileStore()
 const added = ref(false)
+
+const saved = computed(() => profile.isFavorite(props.product.id))
+
+function toggleFavorite() {
+  if (!auth.isLoggedIn) {
+    router.push({ name: 'entrar', query: { redirect: `/produto/${props.product.slug}` } })
+    return
+  }
+  profile.toggleFavorite(props.product.id)
+}
 
 function addToCart() {
   cart.add(props.product.id)
@@ -52,7 +66,7 @@ function addToCart() {
           class="grid h-9 w-9 place-items-center rounded-full bg-white/95 text-gray-500 shadow-sm transition hover:text-tomato-500"
           :aria-pressed="saved"
           :aria-label="saved ? 'Remover dos favoritos' : 'Salvar nos favoritos'"
-          @click.prevent="saved = !saved"
+          @click.prevent="toggleFavorite"
         >
           <font-awesome-icon :icon="saved ? faHeart : faHeartRegular" :class="saved ? 'text-tomato-500' : ''" />
         </button>

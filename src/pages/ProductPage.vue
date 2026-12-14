@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   faCalendarCheck,
   faCheck,
   faCircleCheck,
+  faHeart,
   faLeaf,
   faLocationDot,
   faMinus,
@@ -14,8 +15,11 @@ import {
   faStore,
   faTruckFast,
 } from '@fortawesome/free-solid-svg-icons'
+import { faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons'
+import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCartStore } from '@/stores/cart'
+import { useProfileStore } from '@/stores/profile'
 import { brl } from '@/services/format'
 import { categoryIcon } from '@/services/icons'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
@@ -24,12 +28,25 @@ import StarRating from '@/components/ui/StarRating.vue'
 import ProductCard from '@/components/marketplace/ProductCard.vue'
 
 const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
 const catalog = useCatalogStore()
 const cart = useCartStore()
+const profile = useProfileStore()
 
 const product = computed(() => catalog.productBySlug(String(route.params.slug)))
 const producer = computed(() => (product.value ? catalog.producerById(product.value.producerId) : undefined))
 const related = computed(() => (product.value ? catalog.relatedProducts(product.value).map(catalog.withProducer) : []))
+const saved = computed(() => (product.value ? profile.isFavorite(product.value.id) : false))
+
+function toggleFavorite() {
+  if (!product.value) return
+  if (!auth.isLoggedIn) {
+    router.push({ name: 'entrar', query: { redirect: route.fullPath } })
+    return
+  }
+  profile.toggleFavorite(product.value.id)
+}
 
 const quantity = ref(1)
 const added = ref(false)
@@ -76,6 +93,15 @@ function addToCart() {
               {{ product.harvest }}
             </BaseBadge>
           </div>
+          <button
+            type="button"
+            class="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-gray-500 shadow-sm transition hover:text-tomato-500"
+            :aria-pressed="saved"
+            :aria-label="saved ? 'Remover dos favoritos' : 'Salvar nos favoritos'"
+            @click="toggleFavorite"
+          >
+            <font-awesome-icon :icon="saved ? faHeart : faHeartRegular" :class="saved ? 'text-tomato-500' : ''" />
+          </button>
         </div>
 
         <div class="mt-4 grid grid-cols-3 gap-3">

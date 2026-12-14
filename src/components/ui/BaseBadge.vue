@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 const props = withDefaults(
   defineProps<{
-    tone?: 'brand' | 'tomato' | 'neutral' | 'success'
+    tone?: 'brand' | 'tomato' | 'neutral' | 'success' | 'inverse'
   }>(),
   { tone: 'brand' },
 )
@@ -13,6 +13,7 @@ const tones: Record<string, string> = {
   tomato: 'bg-tomato-50 text-tomato-700 ring-1 ring-inset ring-tomato-200',
   neutral: 'bg-gray-100 text-gray-700',
   success: 'bg-brand-600 text-white',
+  inverse: 'bg-brand-800 text-brand-100 ring-1 ring-inset ring-brand-700',
 }
 
 const classes = computed(() => [
