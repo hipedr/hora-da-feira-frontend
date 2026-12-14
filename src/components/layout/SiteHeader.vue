@@ -8,6 +8,7 @@ import {
   faChevronDown,
   faChevronRight,
   faMagnifyingGlass,
+  faMotorcycle,
   faRightFromBracket,
   faUser,
   faXmark,
@@ -243,6 +244,15 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
             >
               <font-awesome-icon :icon="faChevronRight" class="text-[10px]" />
               Painel do produtor
+            </RouterLink>
+            <RouterLink
+              v-if="auth.user?.role === 'courier'"
+              to="/entregador"
+              class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              @click="userMenu = false"
+            >
+              <font-awesome-icon :icon="faMotorcycle" class="text-xs" />
+              Painel do entregador
             </RouterLink>
             <div class="my-1 border-t border-gray-100" />
             <button

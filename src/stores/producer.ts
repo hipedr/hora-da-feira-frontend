@@ -30,6 +30,7 @@ interface ProducerState {
   customBaskets: Basket[]
   profile: Partial<Producer> | null
   seededOrders: Order[]
+  availability: ProducerAvailability | null
 }
 
 const emptyState: ProducerState = {
@@ -39,6 +40,7 @@ const emptyState: ProducerState = {
   customBaskets: [],
   profile: null,
   seededOrders: [],
+  availability: null,
 }
 
 function slugify(value: string) {
@@ -62,6 +64,10 @@ function load(): ProducerState {
       customBaskets: Array.isArray(parsed.customBaskets) ? parsed.customBaskets : [],
       profile: parsed.profile ?? null,
       seededOrders: Array.isArray(parsed.seededOrders) ? parsed.seededOrders : [],
+      availability:
+        parsed.availability && typeof parsed.availability === 'object'
+          ? { ...defaultAvailability, ...parsed.availability }
+          : null,
     }
   } catch {
     return emptyState
@@ -177,6 +183,22 @@ function buildSeedOrders(catalog: ReturnType<typeof useCatalogStore>): Order[] {
       items: [item(1, 1), item(2, 2)],
     }),
     make({
+      id: `HDF-${year}-1045`,
+      createdAt: daysAgo(0, 7),
+      status: 'preparing',
+      fulfillment: 'delivery',
+      customer: { name: 'Paula Reis', email: 'paula@exemplo.com', phone: '(11) 93333-2211' },
+      items: [item(0, 2), item(2, 1), item(4, 1)],
+    }),
+    make({
+      id: `HDF-${year}-1046`,
+      createdAt: daysAgo(0, 7),
+      status: 'preparing',
+      fulfillment: 'delivery',
+      customer: { name: 'Tiago Nunes', email: 'tiago@exemplo.com', phone: '(11) 92222-1100' },
+      items: [item(1, 1), item(3, 2)],
+    }),
+    make({
       id: `HDF-${year}-1042`,
       createdAt: daysAgo(2, 10),
       status: 'delivered',
@@ -224,6 +246,28 @@ export interface BasketDraft {
   maxSubscribers: number
 }
 
+export interface ProducerAvailability {
+  deliveryDays: number[]
+  windows: string[]
+  harvestDays: number[]
+  maxOrdersPerDay: number
+  paused: boolean
+  vacationFrom: string
+  vacationUntil: string
+  notes: string
+}
+
+export const defaultAvailability: ProducerAvailability = {
+  deliveryDays: [2, 4],
+  windows: ['08:00–12:00', '13:00–18:00'],
+  harvestDays: [1, 3],
+  maxOrdersPerDay: 40,
+  paused: false,
+  vacationFrom: '',
+  vacationUntil: '',
+  notes: '',
+}
+
 export const useProducerStore = defineStore('producer', () => {
   const catalog = useCatalogStore()
   const orders = useOrdersStore()
@@ -234,6 +278,7 @@ export const useProducerStore = defineStore('producer', () => {
   const pausedBaskets = ref<string[]>(stored.pausedBaskets)
   const customBaskets = ref<Basket[]>(stored.customBaskets)
   const profile = ref<Partial<Producer> | null>(stored.profile)
+  const availability = ref<ProducerAvailability>(stored.availability ?? { ...defaultAvailability })
   const seededOrders = ref<Order[]>(stored.seededOrders.length ? stored.seededOrders : buildSeedOrders(catalog))
 
   // Reaplica no catálogo o que foi salvo em uma sessão anterior.
@@ -450,6 +495,10 @@ export const useProducerStore = defineStore('producer', () => {
     if (target) Object.assign(target, patch)
   }
 
+  function saveAvailability(patch: Partial<ProducerAvailability>) {
+    availability.value = { ...availability.value, ...patch }
+  }
+
   function advanceOrder(id: string) {
     const local = seededOrders.value.find((order) => order.id === id)
     if (local) {
@@ -473,7 +522,7 @@ export const useProducerStore = defineStore('producer', () => {
   }
 
   watch(
-    [patches, customProducts, pausedBaskets, customBaskets, profile, seededOrders],
+    [patches, customProducts, pausedBaskets, customBaskets, profile, seededOrders, availability],
     () => {
       try {
         localStorage.setItem(
@@ -485,6 +534,7 @@ export const useProducerStore = defineStore('producer', () => {
             customBaskets: customBaskets.value,
             profile: profile.value,
             seededOrders: seededOrders.value,
+            availability: availability.value,
           }),
         )
       } catch {
@@ -500,6 +550,7 @@ export const useProducerStore = defineStore('producer', () => {
     products,
     lowStock,
     baskets,
+    availability,
     allOrders,
     queue,
     todayOrders,
@@ -516,6 +567,7 @@ export const useProducerStore = defineStore('producer', () => {
     toggleBasket,
     createBasket,
     saveProfile,
+    saveAvailability,
     advanceOrder,
     cancelOrder,
   }

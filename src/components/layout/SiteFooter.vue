@@ -17,7 +17,8 @@ const columns = [
   {
     title: 'Produtores',
     links: [
-      { label: 'Seja produtor', to: '/entrar' },
+      { label: 'Seja produtor', to: '/seja-produtor' },
+      { label: 'Seja entregador', to: '/seja-entregador' },
       { label: 'Como funciona', to: '/#como-funciona' },
       { label: 'Nossos valores', to: '/#valores' },
     ],

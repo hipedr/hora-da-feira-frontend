@@ -4,9 +4,11 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import {
   faArrowUpRightFromSquare,
   faBoxOpen,
+  faCalendarCheck,
   faChartLine,
   faClipboardList,
   faSeedling,
+  faSackDollar,
   faTractor,
   faUserPen,
 } from '@fortawesome/free-solid-svg-icons'
@@ -25,6 +27,8 @@ const links = [
   { label: 'Pedidos', to: '/produtor/pedidos', icon: faClipboardList },
   { label: 'Produtos', to: '/produtor/produtos', icon: faBoxOpen },
   { label: 'Cestas', to: '/produtor/cestas', icon: faSeedling },
+  { label: 'Agenda', to: '/produtor/disponibilidade', icon: faCalendarCheck },
+  { label: 'Ganhos', to: '/produtor/ganhos', icon: faSackDollar },
   { label: 'Perfil da fazenda', to: '/produtor/perfil', icon: faUserPen },
 ]
 
@@ -60,7 +64,7 @@ function isActive(link: { to: string; exact?: boolean }) {
       </div>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[230px_1fr]">
-        <aside class="h-max lg:sticky lg:top-24">
+        <aside class="h-max min-w-0 lg:sticky lg:top-24">
           <nav
             class="flex gap-1 overflow-x-auto rounded-card border border-gray-100 bg-white p-2 shadow-soft lg:flex-col"
             aria-label="Navegação do produtor"

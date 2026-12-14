@@ -114,6 +114,12 @@ const router = createRouter({
           meta: { title: 'Seja produtor — Hora da Feira' },
         },
         {
+          path: 'seja-entregador',
+          name: 'seja-entregador',
+          component: () => import('@/pages/BeACourierPage.vue'),
+          meta: { title: 'Seja entregador — Hora da Feira' },
+        },
+        {
           path: 'produtor',
           component: () => import('@/layouts/ProducerLayout.vue'),
           meta: { requiresAuth: true, requiresProducer: true },
@@ -172,6 +178,49 @@ const router = createRouter({
               component: () => import('@/pages/producer/ProducerProfilePage.vue'),
               meta: { title: 'Perfil da fazenda — Hora da Feira' },
             },
+            {
+              path: 'disponibilidade',
+              name: 'produtor-disponibilidade',
+              component: () => import('@/pages/producer/ProducerAvailabilityPage.vue'),
+              meta: { title: 'Agenda do produtor — Hora da Feira' },
+            },
+            {
+              path: 'ganhos',
+              name: 'produtor-ganhos',
+              component: () => import('@/pages/producer/ProducerEarningsPage.vue'),
+              meta: { title: 'Ganhos do produtor — Hora da Feira' },
+            },
+          ],
+        },
+        {
+          path: 'entregador',
+          component: () => import('@/layouts/CourierLayout.vue'),
+          meta: { requiresAuth: true, requiresCourier: true },
+          children: [
+            {
+              path: '',
+              name: 'entregador-painel',
+              component: () => import('@/pages/courier/CourierDashboardPage.vue'),
+              meta: { title: 'Painel do entregador — Hora da Feira' },
+            },
+            {
+              path: 'entrega/:id',
+              name: 'entregador-entrega',
+              component: () => import('@/pages/courier/CourierRunPage.vue'),
+              meta: { title: 'Corrida — Hora da Feira' },
+            },
+            {
+              path: 'ganhos',
+              name: 'entregador-ganhos',
+              component: () => import('@/pages/courier/CourierEarningsPage.vue'),
+              meta: { title: 'Ganhos do entregador — Hora da Feira' },
+            },
+            {
+              path: 'perfil',
+              name: 'entregador-perfil',
+              component: () => import('@/pages/courier/CourierProfilePage.vue'),
+              meta: { title: 'Perfil do entregador — Hora da Feira' },
+            },
           ],
         },
         {
@@ -191,6 +240,9 @@ router.beforeEach((to) => {
     return { name: 'entrar', query: { redirect: to.fullPath } }
   }
   if (to.meta.requiresProducer && auth.user?.role !== 'producer') {
+    return { name: 'home' }
+  }
+  if (to.meta.requiresCourier && auth.user?.role !== 'courier') {
     return { name: 'home' }
   }
   return true
