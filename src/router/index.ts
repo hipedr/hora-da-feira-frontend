@@ -224,6 +224,73 @@ const router = createRouter({
           ],
         },
         {
+          path: 'admin',
+          component: () => import('@/layouts/AdminLayout.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+          children: [
+            {
+              path: '',
+              name: 'admin-painel',
+              component: () => import('@/pages/admin/AdminDashboardPage.vue'),
+              meta: { title: 'Central administrativa — Hora da Feira' },
+            },
+            {
+              path: 'produtores',
+              name: 'admin-produtores',
+              component: () => import('@/pages/admin/AdminProducersPage.vue'),
+              meta: { title: 'Produtores — Admin Hora da Feira' },
+            },
+            {
+              path: 'usuarios',
+              name: 'admin-usuarios',
+              component: () => import('@/pages/admin/AdminUsersPage.vue'),
+              meta: { title: 'Usuários — Admin Hora da Feira' },
+            },
+            {
+              path: 'pedidos',
+              name: 'admin-pedidos',
+              component: () => import('@/pages/admin/AdminOrdersPage.vue'),
+              meta: { title: 'Pedidos — Admin Hora da Feira' },
+            },
+            {
+              path: 'pedidos/:id',
+              name: 'admin-pedido',
+              component: () => import('@/pages/admin/AdminOrderDetailPage.vue'),
+              meta: { title: 'Detalhe do pedido — Admin Hora da Feira' },
+            },
+            {
+              path: 'entregadores',
+              name: 'admin-entregadores',
+              component: () => import('@/pages/admin/AdminCouriersPage.vue'),
+              meta: { title: 'Entregadores — Admin Hora da Feira' },
+            },
+            {
+              path: 'categorias',
+              name: 'admin-categorias',
+              component: () => import('@/pages/admin/AdminCategoriesPage.vue'),
+              meta: { title: 'Categorias — Admin Hora da Feira' },
+            },
+            {
+              path: 'cestas',
+              name: 'admin-cestas',
+              component: () => import('@/pages/admin/AdminBasketsPage.vue'),
+              meta: { title: 'Cestas — Admin Hora da Feira' },
+            },
+            {
+              path: 'financeiro',
+              name: 'admin-financeiro',
+              component: () => import('@/pages/admin/AdminFinancePage.vue'),
+              meta: { title: 'Financeiro — Admin Hora da Feira' },
+            },
+            {
+              path: 'configuracoes',
+              name: 'admin-configuracoes',
+              component: () => import('@/pages/admin/AdminSettingsPage.vue'),
+              meta: { title: 'Configurações — Admin Hora da Feira' },
+            },
+          ],
+        },
+        {
           path: ':pathMatch(.*)*',
           name: 'nao-encontrado',
           component: () => import('@/pages/NotFoundPage.vue'),
@@ -243,6 +310,9 @@ router.beforeEach((to) => {
     return { name: 'home' }
   }
   if (to.meta.requiresCourier && auth.user?.role !== 'courier') {
+    return { name: 'home' }
+  }
+  if (to.meta.requiresAdmin && auth.user?.role !== 'admin') {
     return { name: 'home' }
   }
   return true
