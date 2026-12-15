@@ -322,7 +322,7 @@ function reset() {
               <input
                 v-model="form.vacationFrom"
                 type="date"
-                class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
             </label>
             <label class="block text-sm">
@@ -330,7 +330,7 @@ function reset() {
               <input
                 v-model="form.vacationUntil"
                 type="date"
-                class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
             </label>
           </div>
@@ -340,7 +340,7 @@ function reset() {
             <textarea
               v-model="form.notes"
               rows="2"
-              class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand-400"
+              class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-brand-400"
               placeholder="Ex.: colheita especial de morangos nesta semana."
             />
           </label>

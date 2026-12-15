@@ -60,7 +60,7 @@ async function submit() {
                 type="email"
                 autocomplete="email"
                 required
-                class="h-11 w-full bg-transparent text-sm outline-none"
+                class="h-11 w-full bg-transparent text-sm"
                 placeholder="voce@exemplo.com"
               />
             </div>
@@ -81,7 +81,7 @@ async function submit() {
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
                 required
-                class="h-11 w-full bg-transparent text-sm outline-none"
+                class="h-11 w-full bg-transparent text-sm"
                 placeholder="••••••••"
               />
             </div>

@@ -148,7 +148,7 @@ function formatDay(iso: string) {
             {{ day.total ? brl(day.total) : '—' }}
           </p>
           <div
-            class="w-full rounded-t-md transition-all"
+            class="w-full rounded-t-md transition-[height]"
             :class="day.total ? 'bg-brand-500' : 'bg-gray-100'"
             :style="{ height: `${Math.max(4, (day.total / maxDay) * 70)}%` }"
             :title="`${day.count} corridas em ${day.date}`"

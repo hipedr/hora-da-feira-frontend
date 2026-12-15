@@ -76,7 +76,7 @@ async function submit() {
                 v-model="form.name"
                 type="text"
                 autocomplete="name"
-                class="h-11 w-full bg-transparent text-sm outline-none"
+                class="h-11 w-full bg-transparent text-sm"
                 placeholder="Como podemos te chamar?"
               />
             </div>
@@ -92,7 +92,7 @@ async function submit() {
                 v-model="form.email"
                 type="email"
                 autocomplete="email"
-                class="h-11 w-full bg-transparent text-sm outline-none"
+                class="h-11 w-full bg-transparent text-sm"
                 placeholder="voce@exemplo.com"
               />
             </div>
@@ -109,7 +109,7 @@ async function submit() {
                   v-model="form.password"
                   type="password"
                   autocomplete="new-password"
-                  class="h-11 w-full bg-transparent text-sm outline-none"
+                  class="h-11 w-full bg-transparent text-sm"
                   placeholder="mín. 6 caracteres"
                 />
               </div>
@@ -124,7 +124,7 @@ async function submit() {
                   v-model="form.confirm"
                   type="password"
                   autocomplete="new-password"
-                  class="h-11 w-full bg-transparent text-sm outline-none"
+                  class="h-11 w-full bg-transparent text-sm"
                   placeholder="repita a senha"
                 />
               </div>

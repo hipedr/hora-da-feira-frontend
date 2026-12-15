@@ -117,7 +117,7 @@ function submit() {
                   id="pf-nome"
                   v-model="form.name"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.name ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.name" class="mt-1 text-xs text-tomato-700">{{ errors.name }}</p>
@@ -128,7 +128,7 @@ function submit() {
                   id="pf-responsavel"
                   v-model="form.owner"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.owner ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.owner" class="mt-1 text-xs text-tomato-700">{{ errors.owner }}</p>
@@ -142,7 +142,7 @@ function submit() {
                   id="pf-cidade"
                   v-model="form.city"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.city ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.city" class="mt-1 text-xs text-tomato-700">{{ errors.city }}</p>
@@ -152,7 +152,7 @@ function submit() {
                 <select
                   id="pf-estado"
                   v-model="form.state"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm uppercase outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm uppercase focus:border-brand-400"
                   :class="errors.state ? 'border-tomato-400' : ''"
                 >
                   <option v-for="uf in ufs" :key="uf" :value="uf">{{ uf }}</option>
@@ -168,7 +168,7 @@ function submit() {
                 v-model="form.story"
                 rows="4"
                 placeholder="Como a propriedade começou, o que você cultiva e o que torna sua colheita especial."
-                class="mt-1 w-full rounded-lg border border-gray-200 p-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-brand-400"
                 :class="errors.story ? 'border-tomato-400' : ''"
               />
               <div class="mt-1 flex items-center justify-between gap-2">
@@ -184,7 +184,7 @@ function submit() {
                 v-model="form.certifications"
                 type="text"
                 placeholder="Orgânico, Agroecológico, Bem-estar animal"
-                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
               <p class="mt-1 text-xs text-gray-500">Separe por vírgulas.</p>
               <div v-if="certificationList.length" class="mt-2 flex flex-wrap gap-1.5">
@@ -209,7 +209,7 @@ function submit() {
                 type="number"
                 min="0"
                 step="0.1"
-                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                 :class="errors.deliveryFee ? 'border-tomato-400' : ''"
               />
               <p v-if="errors.deliveryFee" class="mt-1 text-xs text-tomato-700">{{ errors.deliveryFee }}</p>
@@ -222,7 +222,7 @@ function submit() {
                 type="number"
                 min="1"
                 step="1"
-                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                 :class="errors.deliveryRadiusKm ? 'border-tomato-400' : ''"
               />
               <p v-if="errors.deliveryRadiusKm" class="mt-1 text-xs text-tomato-700">{{ errors.deliveryRadiusKm }}</p>

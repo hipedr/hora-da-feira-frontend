@@ -171,14 +171,14 @@ function remove(entry: AdminCategory) {
             required
             minlength="3"
             placeholder="Ex.: Cogumelos"
-            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
           />
         </label>
         <label class="block text-sm">
           <span class="mb-1 block font-medium text-gray-700">Ícone</span>
           <select
             v-model="draft.icon"
-            class="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
+            class="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm focus:border-brand-400"
           >
             <option value="seedling">Folha</option>
             <option value="carrot">Cenoura</option>
@@ -196,7 +196,7 @@ function remove(entry: AdminCategory) {
             v-model="draft.blurb"
             type="text"
             placeholder="O que o comprador encontra aqui?"
-            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
           />
         </label>
         <label class="block text-sm sm:col-span-2">
@@ -205,7 +205,7 @@ function remove(entry: AdminCategory) {
             v-model="draft.banner"
             type="text"
             placeholder="Ex.: Colheita da semana com frete reduzido"
-            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+            class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
           />
         </label>
       </div>
@@ -316,7 +316,7 @@ function remove(entry: AdminCategory) {
             <input
               v-model="editDraft.name"
               type="text"
-              class="mt-1 h-9 w-full rounded-lg border border-gray-200 px-2.5 text-sm outline-none focus:border-brand-400"
+              class="mt-1 h-9 w-full rounded-lg border border-gray-200 px-2.5 text-sm focus:border-brand-400"
             />
           </label>
           <label class="block text-xs font-medium text-gray-700">
@@ -324,7 +324,7 @@ function remove(entry: AdminCategory) {
             <input
               v-model="editDraft.blurb"
               type="text"
-              class="mt-1 h-9 w-full rounded-lg border border-gray-200 px-2.5 text-sm outline-none focus:border-brand-400"
+              class="mt-1 h-9 w-full rounded-lg border border-gray-200 px-2.5 text-sm focus:border-brand-400"
             />
           </label>
           <label class="block text-xs font-medium text-gray-700">
@@ -332,7 +332,7 @@ function remove(entry: AdminCategory) {
             <input
               v-model="editDraft.banner"
               type="text"
-              class="mt-1 h-9 w-full rounded-lg border border-gray-200 px-2.5 text-sm outline-none focus:border-brand-400"
+              class="mt-1 h-9 w-full rounded-lg border border-gray-200 px-2.5 text-sm focus:border-brand-400"
             />
           </label>
           <div class="flex justify-end gap-2 pt-1">

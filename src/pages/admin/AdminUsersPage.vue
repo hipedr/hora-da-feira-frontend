@@ -149,7 +149,7 @@ function formatDate(iso: string) {
             type="search"
             placeholder="Buscar nome ou e-mail…"
             aria-label="Buscar usuários"
-            class="w-full bg-transparent text-sm outline-none lg:w-56"
+            class="w-full bg-transparent text-sm lg:w-56"
           />
         </label>
       </div>
@@ -168,12 +168,12 @@ function formatDate(iso: string) {
         <table class="w-full min-w-[680px] text-left text-sm">
           <thead>
             <tr class="border-b border-gray-100 bg-gray-50/60 text-[11px] uppercase tracking-wide text-gray-500">
-              <th class="px-4 py-2.5 font-semibold">Usuário</th>
-              <th class="px-4 py-2.5 font-semibold">Perfil</th>
-              <th class="px-4 py-2.5 font-semibold">Desde</th>
-              <th class="px-4 py-2.5 text-right font-semibold">Pedidos</th>
-              <th class="px-4 py-2.5 text-right font-semibold">Status</th>
-              <th class="px-4 py-2.5 text-right font-semibold">Ação</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Usuário</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Perfil</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Desde</th>
+              <th scope="col" class="px-4 py-2.5 text-right font-semibold">Pedidos</th>
+              <th scope="col" class="px-4 py-2.5 text-right font-semibold">Status</th>
+              <th scope="col" class="px-4 py-2.5 text-right font-semibold">Ação</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-50">

@@ -177,7 +177,7 @@ function itemCount(order: Order) {
                 {{ day.total ? brl(day.total) : '' }}
               </span>
               <div
-                class="w-full rounded-t-md bg-brand-500/90 transition-all hover:bg-brand-600"
+                class="w-full rounded-t-md bg-brand-500/90 transition-[height] hover:bg-brand-600"
                 :style="{ height: `${Math.max(4, (day.total / maxSale) * 100)}%` }"
                 :title="`${day.label}: ${brl(day.total)}`"
               />

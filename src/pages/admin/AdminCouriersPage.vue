@@ -167,7 +167,7 @@ function act(entry: AdminCourier, status: AdminCourier['status']) {
             type="search"
             placeholder="Nome, cidade ou veículo…"
             aria-label="Buscar entregadores"
-            class="w-full bg-transparent text-sm outline-none sm:w-52"
+            class="w-full bg-transparent text-sm sm:w-52"
           />
         </label>
       </div>

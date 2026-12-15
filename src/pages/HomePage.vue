@@ -141,7 +141,7 @@ const faq = [
                 type="search"
                 placeholder="O que você procura? Tomate, morango, pão..."
                 aria-label="Buscar no mercado"
-                class="h-10 w-full bg-transparent text-sm outline-none placeholder:text-gray-400"
+                class="h-10 w-full bg-transparent text-sm placeholder:text-gray-400"
               />
             </label>
             <BaseButton type="submit" size="md" class="shrink-0">

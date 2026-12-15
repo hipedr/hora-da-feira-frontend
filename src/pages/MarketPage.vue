@@ -111,6 +111,8 @@ function resetFilters() {
           <button
             type="button"
             class="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 lg:hidden"
+            :aria-expanded="filtersOpen"
+            aria-controls="filtros-mercado"
             @click="filtersOpen = !filtersOpen"
           >
             <font-awesome-icon :icon="filtersOpen ? faXmark : faSliders" />
@@ -118,7 +120,7 @@ function resetFilters() {
           </button>
           <label class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2 text-sm">
             <span class="sr-only sm:not-sr-only sm:text-gray-500">Ordenar por</span>
-            <select v-model="sort" class="bg-transparent text-sm font-medium text-gray-800 outline-none">
+            <select v-model="sort" class="bg-transparent text-sm font-medium text-gray-800">
               <option value="relevance">Mais relevantes</option>
               <option value="rating">Melhor avaliados</option>
               <option value="price-asc">Menor preço</option>
@@ -130,7 +132,7 @@ function resetFilters() {
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <!-- Filtros -->
-        <aside :class="filtersOpen ? 'block' : 'hidden lg:block'">
+        <aside id="filtros-mercado" :class="filtersOpen ? 'block' : 'hidden lg:block'">
           <div class="lg:sticky lg:top-24">
             <div class="rounded-card border border-gray-100 bg-white p-5 shadow-soft">
               <div class="flex items-center justify-between">
@@ -151,7 +153,7 @@ function resetFilters() {
                   type="search"
                   placeholder="Buscar produto"
                   aria-label="Buscar produto"
-                  class="w-full bg-transparent text-sm outline-none"
+                  class="w-full bg-transparent text-sm"
                 />
               </label>
 
@@ -210,7 +212,7 @@ function resetFilters() {
                 <select
                   id="distancia"
                   v-model.number="maxDistance"
-                  class="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-400"
+                  class="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-brand-400"
                 >
                   <option :value="10">Até 10 km</option>
                   <option :value="25">Até 25 km</option>

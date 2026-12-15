@@ -131,7 +131,7 @@ const todayCount = computed(() => store.todayOrders.length)
             type="search"
             placeholder="Pedido, cliente ou produtor…"
             aria-label="Buscar pedidos"
-            class="w-full bg-transparent text-sm outline-none xl:w-60"
+            class="w-full bg-transparent text-sm xl:w-60"
           />
         </label>
       </div>
@@ -150,13 +150,13 @@ const todayCount = computed(() => store.todayOrders.length)
         <table class="w-full min-w-[840px] text-left text-sm">
           <thead>
             <tr class="border-b border-gray-100 bg-gray-50/60 text-[11px] uppercase tracking-wide text-gray-500">
-              <th class="px-4 py-2.5 font-semibold">Pedido</th>
-              <th class="px-4 py-2.5 font-semibold">Cliente</th>
-              <th class="px-4 py-2.5 font-semibold">Produtor</th>
-              <th class="px-4 py-2.5 font-semibold">Modalidade</th>
-              <th class="px-4 py-2.5 text-right font-semibold">Total</th>
-              <th class="px-4 py-2.5 text-right font-semibold">Status</th>
-              <th class="px-4 py-2.5" />
+              <th scope="col" class="px-4 py-2.5 font-semibold">Pedido</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Cliente</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Produtor</th>
+              <th scope="col" class="px-4 py-2.5 font-semibold">Modalidade</th>
+              <th scope="col" class="px-4 py-2.5 text-right font-semibold">Total</th>
+              <th scope="col" class="px-4 py-2.5 text-right font-semibold">Status</th>
+              <th scope="col" class="px-4 py-2.5" />
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-50">

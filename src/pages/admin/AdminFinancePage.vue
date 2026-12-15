@@ -219,12 +219,12 @@ function downloadCsv() {
         <table class="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr class="border-b border-gray-100 text-[11px] uppercase tracking-wide text-gray-500">
-              <th class="pb-2 font-semibold">Pedido</th>
-              <th class="pb-2 font-semibold">Cliente / produtor</th>
-              <th class="pb-2 text-right font-semibold">Total</th>
-              <th class="pb-2 text-right font-semibold">Taxa</th>
-              <th class="pb-2 text-right font-semibold">Repasse</th>
-              <th class="pb-2 text-right font-semibold">Status</th>
+              <th scope="col" class="pb-2 font-semibold">Pedido</th>
+              <th scope="col" class="pb-2 font-semibold">Cliente / produtor</th>
+              <th scope="col" class="pb-2 text-right font-semibold">Total</th>
+              <th scope="col" class="pb-2 text-right font-semibold">Taxa</th>
+              <th scope="col" class="pb-2 text-right font-semibold">Repasse</th>
+              <th scope="col" class="pb-2 text-right font-semibold">Status</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-50">

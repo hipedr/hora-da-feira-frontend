@@ -165,7 +165,7 @@ function submit() {
                   v-model="form.name"
                   type="text"
                   placeholder="Ex.: Tomate italiano"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.name ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.name" class="mt-1 text-xs text-tomato-700">{{ errors.name }}</p>
@@ -177,7 +177,7 @@ function submit() {
                   <select
                     id="np-categoria"
                     v-model="form.category"
-                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
+                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm focus:border-brand-400"
                   >
                     <option v-for="category in catalog.allCategories" :key="category.slug" :value="category.slug">
                       {{ category.name }}
@@ -191,7 +191,7 @@ function submit() {
                     v-model="form.unit"
                     type="text"
                     placeholder="kg, unidade, maço, bandeja…"
-                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                     :class="errors.unit ? 'border-tomato-400' : ''"
                   />
                   <p v-if="errors.unit" class="mt-1 text-xs text-tomato-700">{{ errors.unit }}</p>
@@ -207,7 +207,7 @@ function submit() {
                     type="number"
                     min="0"
                     step="0.1"
-                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                     :class="errors.price ? 'border-tomato-400' : ''"
                   />
                   <p v-if="errors.price" class="mt-1 text-xs text-tomato-700">{{ errors.price }}</p>
@@ -220,7 +220,7 @@ function submit() {
                     type="number"
                     min="0"
                     step="1"
-                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                     :class="errors.stock ? 'border-tomato-400' : ''"
                   />
                   <p v-if="errors.stock" class="mt-1 text-xs text-tomato-700">{{ errors.stock }}</p>
@@ -230,7 +230,7 @@ function submit() {
                   <select
                     id="np-safra"
                     v-model="form.harvest"
-                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
+                    class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm focus:border-brand-400"
                   >
                     <option>Colhido hoje</option>
                     <option>Colhido esta semana</option>
@@ -251,7 +251,7 @@ function submit() {
                   v-model="form.description"
                   rows="3"
                   placeholder="Conte como é cultivado, o sabor e a melhor forma de preparar."
-                  class="mt-1 w-full rounded-lg border border-gray-200 p-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 w-full rounded-lg border border-gray-200 p-3 text-sm focus:border-brand-400"
                   :class="errors.description ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.description" class="mt-1 text-xs text-tomato-700">{{ errors.description }}</p>
@@ -264,7 +264,7 @@ function submit() {
                   v-model="form.tags"
                   type="text"
                   placeholder="Sem agrotóxico, colhido hoje, variedade antiga"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                 />
                 <p class="mt-1 text-xs text-gray-500">Separe por vírgulas. Aparecem na página do produto.</p>
               </div>

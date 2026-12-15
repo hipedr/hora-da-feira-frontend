@@ -130,7 +130,7 @@ const productRevenueHint = (entry: AdminProducer) =>
             type="search"
             placeholder="Buscar fazenda, cidade…"
             aria-label="Buscar produtores"
-            class="w-full bg-transparent text-sm outline-none sm:w-48"
+            class="w-full bg-transparent text-sm sm:w-48"
           />
         </label>
       </div>

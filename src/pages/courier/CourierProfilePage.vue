@@ -95,7 +95,7 @@ function resetDemo() {
               id="cf-nome"
               v-model="form.name"
               type="text"
-              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
             />
           </label>
           <label class="block text-sm">
@@ -104,7 +104,7 @@ function resetDemo() {
               id="cf-telefone"
               v-model="form.phone"
               type="tel"
-              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
             />
           </label>
           <label class="block text-sm">
@@ -113,7 +113,7 @@ function resetDemo() {
               id="cf-cidade"
               v-model="form.city"
               type="text"
-              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
             />
           </label>
           <label class="block text-sm">
@@ -123,7 +123,7 @@ function resetDemo() {
               v-model="form.state"
               type="text"
               maxlength="2"
-              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm uppercase outline-none focus:border-brand-400"
+              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm uppercase focus:border-brand-400"
             />
           </label>
         </div>
@@ -158,7 +158,7 @@ function resetDemo() {
               id="cf-placa"
               v-model="form.plate"
               type="text"
-              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm uppercase outline-none focus:border-brand-400"
+              class="h-11 w-full rounded-lg border border-gray-200 px-3 text-sm uppercase focus:border-brand-400"
             />
             <span class="mt-1 block text-[11px] text-gray-500">Dado fictício usado na demonstração.</span>
           </label>

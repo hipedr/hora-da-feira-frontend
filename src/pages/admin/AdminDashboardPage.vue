@@ -168,7 +168,7 @@ const statusSummary = computed(() => {
               {{ day.total ? brl(day.total) : '—' }}
             </p>
             <div
-              class="w-full rounded-t-md bg-brand-500 transition-all"
+              class="w-full rounded-t-md bg-brand-500 transition-[height]"
               :style="{ height: `${Math.max(4, (day.total / maxDay) * 68)}%` }"
               :title="`${day.count} pedidos — ${brl(day.total)}`"
             />
@@ -258,11 +258,11 @@ const statusSummary = computed(() => {
         <table class="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr class="border-b border-gray-100 text-[11px] uppercase tracking-wide text-gray-500">
-              <th class="pb-2 font-semibold">Pedido</th>
-              <th class="pb-2 font-semibold">Cliente</th>
-              <th class="pb-2 font-semibold">Produtor</th>
-              <th class="pb-2 text-right font-semibold">Total</th>
-              <th class="pb-2 text-right font-semibold">Status</th>
+              <th scope="col" class="pb-2 font-semibold">Pedido</th>
+              <th scope="col" class="pb-2 font-semibold">Cliente</th>
+              <th scope="col" class="pb-2 font-semibold">Produtor</th>
+              <th scope="col" class="pb-2 text-right font-semibold">Total</th>
+              <th scope="col" class="pb-2 text-right font-semibold">Status</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-50">

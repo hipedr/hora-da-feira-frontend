@@ -101,7 +101,7 @@ function reset() {
                 type="number"
                 min="0"
                 step="1"
-                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
             </label>
             <label class="block text-sm">
@@ -111,7 +111,7 @@ function reset() {
                 type="number"
                 min="0"
                 step="5"
-                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
             </label>
           </div>
@@ -120,7 +120,7 @@ function reset() {
             <span class="mb-1 block font-medium text-gray-700">Dia do repasse</span>
             <select
               v-model="form.payoutDay"
-              class="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-brand-400 sm:w-56"
+              class="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm focus:border-brand-400 sm:w-56"
             >
               <option value="segunda">Segunda-feira</option>
               <option value="terca">Terça-feira</option>
@@ -150,7 +150,7 @@ function reset() {
                 type="number"
                 min="0"
                 step="0.5"
-                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
             </label>
             <label class="block text-sm">
@@ -161,7 +161,7 @@ function reset() {
                 min="1"
                 max="80"
                 step="1"
-                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
             </label>
           </div>
@@ -202,7 +202,7 @@ function reset() {
             <input
               v-model="form.supportEmail"
               type="email"
-              class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+              class="h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
             />
           </label>
         </section>

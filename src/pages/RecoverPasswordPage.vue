@@ -51,7 +51,7 @@ function submit() {
                   v-model="email"
                   type="email"
                   autocomplete="email"
-                  class="h-11 w-full bg-transparent text-sm outline-none"
+                  class="h-11 w-full bg-transparent text-sm"
                   placeholder="voce@exemplo.com"
                 />
               </div>

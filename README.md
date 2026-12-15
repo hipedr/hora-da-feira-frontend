@@ -279,10 +279,16 @@ app — preço, estoque, status, produtos e cestas criados e dados do perfil.
 
 - Quatro layouts: público, produtor, entregador e admin.
 - Guards por perfil e redirecionamento para login com `redirect`.
+- Menu adaptado ao perfil, no drawer mobile e no menu da conta: comprador mantém
+  a navegação de compra; entregador vê **Entregas**; produtor vê **Loja** e
+  **Vendas**; admin vê **Dashboard**.
 - Notificações geradas pelas ações do fluxo.
 - Componentes reutilizáveis: botões, badges, cards de produto/produtor, rating,
   timeline de pedido e mapa de entrega.
 - Layout responsivo, com tabelas roláveis e navegação adaptada para mobile.
+- Acessibilidade: link “Pular para o conteúdo”, foco visível em todos os
+  controles, `Esc` fecha os menus, tabelas com `scope="col"`, rótulos em ícones,
+  contagem anunciada no carrinho e respeito a `prefers-reduced-motion`.
 
 ---
 

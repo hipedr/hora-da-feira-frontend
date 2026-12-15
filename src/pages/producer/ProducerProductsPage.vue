@@ -149,7 +149,7 @@ function changeStock(product: Product, event: Event) {
           type="search"
           aria-label="Buscar produtos"
           placeholder="Buscar produto"
-          class="h-10 w-64 rounded-full border border-gray-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-400"
+          class="h-10 w-64 rounded-full border border-gray-200 bg-white pl-9 pr-3 text-sm focus:border-brand-400"
         />
       </div>
       <div class="flex gap-1 overflow-x-auto rounded-full border border-gray-100 bg-white p-1 shadow-soft">
@@ -270,7 +270,7 @@ function changeStock(product: Product, event: Event) {
                   min="0.01"
                   step="0.1"
                   :aria-label="`Preço de ${product.name}`"
-                  class="h-9 w-24 rounded-md border border-gray-200 pl-6 pr-1 text-right text-xs outline-none focus:border-brand-400 md:h-8 md:w-20"
+                  class="h-9 w-24 rounded-md border border-gray-200 pl-6 pr-1 text-right text-xs focus:border-brand-400 md:h-8 md:w-20"
                   @change="changePrice(product, $event)"
                 />
               </span>
@@ -284,7 +284,7 @@ function changeStock(product: Product, event: Event) {
                 min="0"
                 step="1"
                 :aria-label="`Estoque de ${product.name}`"
-                class="h-9 w-20 rounded-md border border-gray-200 px-1 text-right text-xs outline-none focus:border-brand-400 md:h-8 md:w-16"
+                class="h-9 w-20 rounded-md border border-gray-200 px-1 text-right text-xs focus:border-brand-400 md:h-8 md:w-16"
                 @change="changeStock(product, $event)"
               />
             </label>

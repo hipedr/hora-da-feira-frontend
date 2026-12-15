@@ -235,7 +235,7 @@ function submit() {
                   v-model="form.name"
                   type="text"
                   autocomplete="name"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="Como podemos te chamar?"
                 />
                 <p v-if="errors.name" class="mt-1 text-xs text-tomato-600">{{ errors.name }}</p>
@@ -247,7 +247,7 @@ function submit() {
                   v-model="form.email"
                   type="email"
                   autocomplete="email"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="voce@exemplo.com"
                 />
                 <p v-if="errors.email" class="mt-1 text-xs text-tomato-600">{{ errors.email }}</p>
@@ -259,7 +259,7 @@ function submit() {
                   :value="form.phone"
                   type="tel"
                   autocomplete="tel"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="(11) 90000-0000"
                   @input="maskPhone"
                 />
@@ -310,7 +310,7 @@ function submit() {
                   :value="form.cep"
                   inputmode="numeric"
                   autocomplete="postal-code"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="00000-000"
                   @input="maskCep"
                 />
@@ -323,7 +323,7 @@ function submit() {
                   v-model="form.address"
                   type="text"
                   autocomplete="street-address"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="Rua das Acácias"
                 />
                 <p v-if="errors.address" class="mt-1 text-xs text-tomato-600">{{ errors.address }}</p>
@@ -334,7 +334,7 @@ function submit() {
                   id="numero"
                   v-model="form.number"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="123"
                 />
                 <p v-if="errors.number" class="mt-1 text-xs text-tomato-600">{{ errors.number }}</p>
@@ -345,7 +345,7 @@ function submit() {
                   id="complemento"
                   v-model="form.complement"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="Apto 42, portão azul..."
                 />
               </div>
@@ -356,7 +356,7 @@ function submit() {
               <select
                 id="janela"
                 v-model="form.window"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm focus:border-brand-400"
               >
                 <option v-for="window in windows" :key="window.value" :value="window.value">
                   {{ window.label }}
@@ -424,7 +424,7 @@ function submit() {
                   :value="card.number"
                   inputmode="numeric"
                   autocomplete="cc-number"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="0000 0000 0000 0000"
                   @input="maskCard"
                 />
@@ -437,7 +437,7 @@ function submit() {
                   v-model="card.name"
                   type="text"
                   autocomplete="cc-name"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="ANA C SOUZA"
                 />
                 <p v-if="errors.cardName" class="mt-1 text-xs text-tomato-600">{{ errors.cardName }}</p>
@@ -449,7 +449,7 @@ function submit() {
                   :value="card.expiry"
                   inputmode="numeric"
                   autocomplete="cc-exp"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="MM/AA"
                   @input="maskExpiry"
                 />
@@ -462,7 +462,7 @@ function submit() {
                   v-model="card.cvv"
                   inputmode="numeric"
                   autocomplete="cc-csc"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="123"
                   maxlength="4"
                   @input="card.cvv = digits(card.cvv, 4)"

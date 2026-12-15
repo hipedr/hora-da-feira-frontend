@@ -282,7 +282,7 @@ async function enterDemo() {
               </span>
               <span v-if="item.id < steps.length" class="ml-auto hidden h-0.5 flex-1 bg-gray-100 sm:block">
                 <span
-                  class="block h-full bg-brand-500 transition-all"
+                  class="block h-full bg-brand-500 transition-[width]"
                   :style="{ width: step > item.id ? '100%' : '0%' }"
                 />
               </span>
@@ -290,7 +290,7 @@ async function enterDemo() {
           </div>
 
           <div class="mt-2 h-1 overflow-hidden rounded-full bg-gray-100 sm:hidden">
-            <div class="h-full bg-brand-500 transition-all" :style="{ width: `${progress}%` }" />
+            <div class="h-full bg-brand-500 transition-[width]" :style="{ width: `${progress}%` }" />
           </div>
 
           <!-- Etapa 1 -->
@@ -302,7 +302,7 @@ async function enterDemo() {
                 v-model="form.name"
                 type="text"
                 autocomplete="name"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="Como podemos te chamar?"
               />
               <p v-if="errors.name" class="mt-1 text-xs text-tomato-600">{{ errors.name }}</p>
@@ -314,7 +314,7 @@ async function enterDemo() {
                 v-model="form.email"
                 type="email"
                 autocomplete="email"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="voce@exemplo.com"
               />
               <p v-if="errors.email" class="mt-1 text-xs text-tomato-600">{{ errors.email }}</p>
@@ -326,7 +326,7 @@ async function enterDemo() {
                 :value="form.phone"
                 type="tel"
                 autocomplete="tel"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="(11) 90000-0000"
                 @input="maskPhone"
               />
@@ -338,7 +338,7 @@ async function enterDemo() {
                 id="ent-cidade"
                 v-model="form.city"
                 type="text"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="São Paulo"
               />
               <p v-if="errors.city" class="mt-1 text-xs text-tomato-600">{{ errors.city }}</p>
@@ -350,7 +350,7 @@ async function enterDemo() {
                 v-model="form.state"
                 type="text"
                 maxlength="2"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase focus:border-brand-400"
               />
             </div>
           </div>
@@ -383,7 +383,7 @@ async function enterDemo() {
                   id="ent-placa"
                   v-model="form.plate"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase focus:border-brand-400"
                   placeholder="ABC-1D23"
                 />
                 <p v-if="errors.plate" class="mt-1 text-xs text-tomato-600">{{ errors.plate }}</p>
@@ -484,7 +484,7 @@ async function enterDemo() {
                 id="ent-obs"
                 v-model="form.notes"
                 rows="3"
-                class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand-400"
+                class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-brand-400"
                 placeholder="Horários preferidos, região de atuação, experiência..."
               />
             </div>

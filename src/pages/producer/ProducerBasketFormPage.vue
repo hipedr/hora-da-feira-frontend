@@ -124,7 +124,7 @@ function submit() {
                 v-model="form.name"
                 type="text"
                 placeholder="Ex.: Cesta da Semana — Pequena"
-                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                 :class="errors.name ? 'border-tomato-400' : ''"
               />
               <p v-if="errors.name" class="mt-1 text-xs text-tomato-700">{{ errors.name }}</p>
@@ -139,7 +139,7 @@ function submit() {
                   type="number"
                   min="0"
                   step="0.1"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.price ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.price" class="mt-1 text-xs text-tomato-700">{{ errors.price }}</p>
@@ -151,7 +151,7 @@ function submit() {
                   v-model="form.serves"
                   type="text"
                   placeholder="1 a 2 pessoas"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.serves ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.serves" class="mt-1 text-xs text-tomato-700">{{ errors.serves }}</p>
@@ -164,7 +164,7 @@ function submit() {
                 <select
                   id="nc-frequencia"
                   v-model="form.frequency"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm focus:border-brand-400"
                 >
                   <option>Semanal</option>
                   <option>Quinzenal</option>
@@ -178,7 +178,7 @@ function submit() {
                   type="number"
                   min="1"
                   step="1"
-                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
                   :class="errors.maxSubscribers ? 'border-tomato-400' : ''"
                 />
                 <p v-if="errors.maxSubscribers" class="mt-1 text-xs text-tomato-700">{{ errors.maxSubscribers }}</p>
@@ -214,7 +214,7 @@ function submit() {
                 v-model="form.items[index]"
                 type="text"
                 placeholder="Ex.: Tomate italiano"
-                class="h-10 flex-1 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="h-10 flex-1 rounded-lg border border-gray-200 px-3 text-sm focus:border-brand-400"
               />
               <button
                 type="button"

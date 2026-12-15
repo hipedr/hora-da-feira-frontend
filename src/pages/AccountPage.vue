@@ -356,7 +356,7 @@ function logout() {
                   id="apelido"
                   v-model="addressDraft.label"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="Casa, trabalho..."
                 />
               </div>
@@ -367,7 +367,7 @@ function logout() {
                   :value="addressDraft.cep"
                   inputmode="numeric"
                   autocomplete="postal-code"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="00000-000"
                   @input="onCepInput"
                 />
@@ -379,7 +379,7 @@ function logout() {
                   v-model="addressDraft.street"
                   type="text"
                   autocomplete="street-address"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="Rua das Acácias"
                 />
               </div>
@@ -389,7 +389,7 @@ function logout() {
                   id="end-numero"
                   v-model="addressDraft.number"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="123"
                 />
               </div>
@@ -399,7 +399,7 @@ function logout() {
                   id="end-complemento"
                   v-model="addressDraft.complement"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                   placeholder="Apto 42"
                 />
               </div>
@@ -409,7 +409,7 @@ function logout() {
                   id="end-cidade"
                   v-model="addressDraft.city"
                   type="text"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 />
               </div>
               <div class="sm:col-span-1">
@@ -419,7 +419,7 @@ function logout() {
                   v-model="addressDraft.state"
                   type="text"
                   maxlength="2"
-                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase outline-none focus:border-brand-400"
+                  class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase focus:border-brand-400"
                 />
               </div>
             </div>

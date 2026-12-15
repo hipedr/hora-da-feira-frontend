@@ -64,14 +64,18 @@ const columns = [
         </ul>
       </div>
 
-      <div v-for="column in columns" :key="column.title">
-        <h2 class="text-sm font-semibold text-gray-900">{{ column.title }}</h2>
+      <nav
+        v-for="column in columns"
+        :key="column.title"
+        :aria-label="`Links: ${column.title}`"
+      >
+        <p class="text-sm font-semibold text-gray-900">{{ column.title }}</p>
         <ul class="mt-3 space-y-2">
           <li v-for="link in column.links" :key="link.label">
             <RouterLink :to="link.to" class="link-quiet text-sm">{{ link.label }}</RouterLink>
           </li>
         </ul>
-      </div>
+      </nav>
     </div>
 
     <div class="border-t border-gray-200">

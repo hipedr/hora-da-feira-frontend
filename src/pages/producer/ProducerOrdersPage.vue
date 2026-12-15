@@ -76,7 +76,7 @@ function actionLabel(order: Order) {
           type="search"
           aria-label="Buscar pedidos"
           placeholder="Buscar por ID ou cliente"
-          class="h-10 w-64 rounded-full border border-gray-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-400"
+          class="h-10 w-64 rounded-full border border-gray-200 bg-white pl-9 pr-3 text-sm focus:border-brand-400"
         />
       </div>
     </div>

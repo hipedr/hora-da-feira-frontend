@@ -238,7 +238,7 @@ function submit() {
               </span>
               <span v-if="item.id < steps.length" class="ml-auto hidden h-0.5 flex-1 bg-gray-100 sm:block">
                 <span
-                  class="block h-full bg-brand-500 transition-all"
+                  class="block h-full bg-brand-500 transition-[width]"
                   :style="{ width: step > item.id ? '100%' : '0%' }"
                 />
               </span>
@@ -254,7 +254,7 @@ function submit() {
                 v-model="form.name"
                 type="text"
                 autocomplete="name"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="Quem cuida da produção?"
               />
               <p v-if="errors.name" class="mt-1 text-xs text-tomato-600">{{ errors.name }}</p>
@@ -266,7 +266,7 @@ function submit() {
                 v-model="form.email"
                 type="email"
                 autocomplete="email"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="voce@exemplo.com"
               />
               <p v-if="errors.email" class="mt-1 text-xs text-tomato-600">{{ errors.email }}</p>
@@ -278,7 +278,7 @@ function submit() {
                 :value="form.phone"
                 type="tel"
                 autocomplete="tel"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="(11) 90000-0000"
                 @input="maskPhone"
               />
@@ -294,7 +294,7 @@ function submit() {
                 id="prod-fazenda"
                 v-model="form.farm"
                 type="text"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="Sítio Boa Esperança"
               />
               <p v-if="errors.farm" class="mt-1 text-xs text-tomato-600">{{ errors.farm }}</p>
@@ -305,7 +305,7 @@ function submit() {
                 id="prod-cidade"
                 v-model="form.city"
                 type="text"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="Atibaia"
               />
               <p v-if="errors.city" class="mt-1 text-xs text-tomato-600">{{ errors.city }}</p>
@@ -317,7 +317,7 @@ function submit() {
                 v-model="form.state"
                 type="text"
                 maxlength="2"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm uppercase focus:border-brand-400"
               />
             </div>
             <div class="sm:col-span-6">
@@ -326,7 +326,7 @@ function submit() {
                 id="prod-area"
                 v-model="form.area"
                 type="text"
-                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm outline-none focus:border-brand-400"
+                class="mt-1 h-11 w-full rounded-xl border border-gray-200 px-3 text-sm focus:border-brand-400"
                 placeholder="Ex.: 2 hectares, 1 estufa..."
               />
             </div>
@@ -336,7 +336,7 @@ function submit() {
                 id="prod-produtos"
                 v-model="form.products"
                 rows="3"
-                class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand-400"
+                class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-brand-400"
                 placeholder="Hortaliças, ovos, queijo artesanal, pães de fermentação natural..."
               />
               <p v-if="errors.products" class="mt-1 text-xs text-tomato-600">{{ errors.products }}</p>
@@ -390,7 +390,7 @@ function submit() {
                 id="prod-obs"
                 v-model="form.notes"
                 rows="3"
-                class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand-400"
+                class="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-brand-400"
                 placeholder="Dias de colheita, certificações, histórias da propriedade..."
               />
             </div>
