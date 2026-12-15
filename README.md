@@ -144,6 +144,23 @@ npm run screenshots -- 01-home 18-admin-painel   # apenas algumas
 O script usa o Chrome instalado (ou `CHROME_PATH`), abre as rotas, injeta dados
 de demonstração no `localStorage` e salva os arquivos em WebP.
 
+### Abrir em outro dispositivo
+
+Para mostrar o protótipo no celular ou em outra máquina da mesma rede:
+
+```bash
+npm run dev -- --host
+```
+
+O Vite imprime o endereço de **Network** (ex.: `http://192.168.15.106:5173`);
+basta abrir esse endereço no outro aparelho. Se a página não carregar, libere o
+`node.exe` no firewall do Windows. É um servidor de dev: qualquer pessoa na rede
+vê o app, e os dados ficam no navegador de cada aparelho.
+
+Para acesso fora da rede local, o caminho é um túnel temporário — por exemplo
+`npx cloudflared tunnel --url http://localhost:5173`, que devolve uma URL
+pública `trycloudflare.com` enquanto o comando estiver rodando.
+
 Requisitos: **Node 20+**.
 
 ---
