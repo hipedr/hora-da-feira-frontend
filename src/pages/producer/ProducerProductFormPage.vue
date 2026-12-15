@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   faArrowLeft,
+  faCamera,
   faCircleInfo,
   faImage,
   faLeaf,
   faTag,
+  faTrashCan,
 } from '@fortawesome/free-solid-svg-icons'
 import type { CategorySlug } from '@/types'
-import { photo, type PhotoKey } from '@/mocks/images'
 import { useCatalogStore } from '@/stores/catalog'
 import { useProducerStore, type ProductDraft } from '@/stores/producer'
 import { brl } from '@/services/format'
+import { MAX_PHOTO_BYTES, prepareProductPhoto } from '@/services/imageUpload'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
 const route = useRoute()
@@ -25,17 +27,6 @@ const existing = computed(() =>
   editingId.value ? store.products.find((product) => product.id === editingId.value) : undefined,
 )
 
-const categoryImages: Record<CategorySlug, PhotoKey> = {
-  hortalicas: 'lettuce',
-  frutas: 'strawberries',
-  'ovos-laticinios': 'eggs',
-  padaria: 'bread',
-  graos: 'rice',
-  doces: 'honey',
-  'flores-mudas': 'flowers',
-  bebidas: 'juice',
-}
-
 const form = reactive({
   name: existing.value?.name ?? '',
   category: (existing.value?.category ?? 'hortalicas') as CategorySlug,
@@ -46,14 +37,53 @@ const form = reactive({
   harvest: existing.value?.harvest ?? 'Colhido hoje',
   description: existing.value?.description ?? '',
   tags: existing.value?.tags.join(', ') ?? '',
+  image: existing.value?.image ?? '',
 })
 
 const errors = ref<Record<string, string>>({})
 const saved = ref(false)
+const imageBusy = ref(false)
+const imageError = ref('')
+const photoInput = useTemplateRef<HTMLInputElement>('photoInput')
 
-const preview = computed(() =>
-  existing.value?.image ?? photo(categoryImages[form.category] ?? 'veggies', 800),
-)
+const preview = computed(() => form.image)
+
+function choosePhoto() {
+  photoInput.value?.click()
+}
+
+async function onPhotoChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  imageError.value = ''
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    imageError.value = 'Escolha um arquivo JPG, PNG ou WebP.'
+    return
+  }
+  if (file.size > MAX_PHOTO_BYTES) {
+    imageError.value = 'A imagem tem mais de 12 MB. Escolha um arquivo menor.'
+    return
+  }
+
+  imageBusy.value = true
+  try {
+    form.image = await prepareProductPhoto(file)
+    delete errors.value.image
+  } catch {
+    imageError.value = 'Não foi possível processar esta imagem. Tente outro arquivo.'
+  } finally {
+    imageBusy.value = false
+  }
+}
+
+function removePhoto() {
+  form.image = ''
+  imageError.value = ''
+  errors.value.image = 'Adicione uma foto do produto.'
+}
 
 const priceReference = computed(() => {
   const peers = catalog.allProducts.filter(
@@ -80,6 +110,7 @@ function validate() {
   if (!form.unit.trim()) next.unit = 'Informe a unidade de venda.'
   if (!Number.isFinite(form.stock) || form.stock < 0) next.stock = 'Informe um estoque válido.'
   if (!form.description.trim()) next.description = 'Descreva o produto para o comprador.'
+  if (!form.image) next.image = 'Adicione uma foto do produto.'
   errors.value = next
   return Object.keys(next).length === 0
 }
@@ -99,6 +130,7 @@ function submit() {
       .split(',')
       .map((tag) => tag.trim())
       .filter(Boolean),
+    image: form.image,
   }
 
   if (editingId.value) {
@@ -286,9 +318,63 @@ function submit() {
 
         <aside class="space-y-4">
           <section class="card-surface overflow-hidden">
-            <img :src="preview" alt="Prévia do produto" class="h-40 w-full object-cover" />
+            <div class="relative">
+              <img
+                v-if="preview"
+                :src="preview"
+                alt="Prévia da foto do produto"
+                class="h-40 w-full object-cover"
+              />
+              <div v-else class="grid h-40 place-items-center bg-gray-50 px-4 text-center">
+                <div>
+                  <font-awesome-icon :icon="faCamera" class="text-2xl text-brand-600" />
+                  <p class="mt-2 text-sm font-semibold text-gray-900">Adicione uma foto real do produto</p>
+                  <p class="mt-1 text-xs text-gray-500">JPG, PNG ou WebP até 12 MB.</p>
+                </div>
+              </div>
+              <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-gray-500 shadow-sm">
+                <font-awesome-icon :icon="faImage" />
+                Foto do produto
+              </span>
+            </div>
             <div class="p-4">
-              <p class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-600 px-3 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+                  :disabled="imageBusy"
+                  @click="choosePhoto"
+                >
+                  <font-awesome-icon :icon="faCamera" />
+                  {{ preview ? 'Trocar foto' : 'Adicionar foto' }}
+                </button>
+                <button
+                  v-if="preview"
+                  type="button"
+                  class="inline-flex h-9 items-center gap-1.5 rounded-full border border-tomato-200 px-3 text-xs font-semibold text-tomato-700 transition hover:bg-tomato-50"
+                  @click="removePhoto"
+                >
+                  <font-awesome-icon :icon="faTrashCan" />
+                  Remover
+                </button>
+                <input
+                  ref="photoInput"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="sr-only"
+                  aria-label="Selecionar foto do produto"
+                  @change="onPhotoChange"
+                />
+              </div>
+              <p v-if="imageBusy" class="mt-2 text-xs text-gray-500" role="status">Processando foto…</p>
+              <p v-if="imageError || errors.image" class="mt-2 text-xs text-tomato-700" role="alert">
+                {{ imageError || errors.image }}
+              </p>
+              <p class="mt-2 text-[11px] leading-relaxed text-gray-500">
+                A foto aparece na prévia, no mercado e na busca. Ela é reduzida e fica salva só neste navegador.
+              </p>
+
+              <p class="mt-4 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
                 <font-awesome-icon :icon="faImage" />
                 Prévia do anúncio
               </p>

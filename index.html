@@ -9,6 +9,20 @@
       content="Hora da Feira — mercado digital de produtores locais. Orgânicos, cestas semanais e entrega no mesmo dia."
     />
     <meta name="theme-color" content="#059669" />
+    <script>
+      // Aplica o tema antes da primeira pintura para evitar flash claro.
+      try {
+        const stored = localStorage.getItem('hdf.theme.v1')
+        const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (dark) {
+          document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#0a1310'
+        }
+      } catch (error) {
+        /* localStorage indisponível */
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

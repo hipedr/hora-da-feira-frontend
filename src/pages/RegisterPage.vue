@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
   faCheck,
@@ -8,8 +8,10 @@ import {
   faLock,
   faSeedling,
   faUser,
+  faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import { useAuthStore } from '@/stores/auth'
+import { fakeAccount } from '@/services/fakeData'
 import { photo } from '@/mocks/images'
 import logoMark from '@/assets/brand/logo-mark.svg'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -26,6 +28,25 @@ const form = ref({
 })
 const errors = ref<Record<string, string>>({})
 const submitting = ref(false)
+const exampleFilled = ref(false)
+let exampleTimer: number | undefined
+
+onBeforeUnmount(() => window.clearTimeout(exampleTimer))
+
+function fillExample() {
+  const account = fakeAccount()
+  form.value = {
+    name: account.name,
+    email: account.email,
+    password: account.password,
+    confirm: account.password,
+    terms: true,
+  }
+  errors.value = {}
+  exampleFilled.value = true
+  window.clearTimeout(exampleTimer)
+  exampleTimer = window.setTimeout(() => (exampleFilled.value = false), 5000)
+}
 
 function validate() {
   const next: Record<string, string> = {}
@@ -59,11 +80,27 @@ async function submit() {
           </span>
         </RouterLink>
 
-        <h1 class="mt-8 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
-          Crie sua conta
-        </h1>
-        <p class="mt-1 text-sm text-gray-600">
-          Compre direto de produtores locais e acompanhe cada pedido.
+        <div class="mt-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+              Crie sua conta
+            </h1>
+            <p class="mt-1 text-sm text-gray-600">
+              Compre direto de produtores locais e acompanhe cada pedido.
+            </p>
+          </div>
+          <button
+            type="button"
+            data-autofill
+            class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-3 py-1.5 text-xs font-semibold text-brand-800 transition hover:bg-brand-50"
+            @click="fillExample"
+          >
+            <font-awesome-icon :icon="faWandMagicSparkles" />
+            Preencher dados fictícios
+          </button>
+        </div>
+        <p v-if="exampleFilled" class="mt-2 text-xs text-brand-700" role="status" aria-live="polite">
+          Dados de exemplo preenchidos. Você pode editar qualquer campo.
         </p>
 
         <form class="mt-6 space-y-4" @submit.prevent="submit">

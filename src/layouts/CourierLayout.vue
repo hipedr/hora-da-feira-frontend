@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { useCourierStore } from '@/stores/courier'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 
 const route = useRoute()
 const store = useCourierStore()
@@ -43,30 +44,33 @@ function isActive(link: { to: string; exact?: boolean }) {
           </p>
         </div>
 
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="profile.available"
-          class="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition"
-          :class="
-            profile.available
-              ? 'border-brand-200 bg-brand-50 text-brand-800'
-              : 'border-gray-200 bg-white text-gray-600'
-          "
-          @click="store.setAvailable(!profile.available)"
-        >
-          <span
-            class="relative h-5 w-9 rounded-full transition-colors"
-            :class="profile.available ? 'bg-brand-600' : 'bg-gray-300'"
-            aria-hidden="true"
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="profile.available"
+            class="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition"
+            :class="
+              profile.available
+                ? 'border-brand-200 bg-brand-50 text-brand-800'
+                : 'border-gray-200 bg-white text-gray-600'
+            "
+            @click="store.setAvailable(!profile.available)"
           >
             <span
-              class="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform"
-              :class="profile.available ? 'translate-x-[18px]' : 'translate-x-0.5'"
-            />
-          </span>
-          {{ profile.available ? 'Disponível' : 'Offline' }}
-        </button>
+              class="relative h-5 w-9 rounded-full transition-colors"
+              :class="profile.available ? 'bg-brand-600' : 'bg-gray-300'"
+              aria-hidden="true"
+            >
+              <span
+                class="absolute top-0.5 h-4 w-4 rounded-full bg-white keep-white transition-transform"
+                :class="profile.available ? 'translate-x-[18px]' : 'translate-x-0.5'"
+              />
+            </span>
+            {{ profile.available ? 'Disponível' : 'Offline' }}
+          </button>
+          <ThemeToggle />
+        </div>
       </div>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[210px_1fr]">

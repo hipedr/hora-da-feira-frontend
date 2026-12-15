@@ -170,7 +170,7 @@ const faq = [
         </div>
 
         <div class="relative mx-auto w-full max-w-lg lg:max-w-none">
-          <div class="overflow-hidden rounded-[2rem] border-4 border-white shadow-lift">
+          <div class="overflow-hidden rounded-[2rem] border-4 border-white keep-white-ring shadow-lift">
             <img
               :src="photo('market', 1200)"
               alt="Banca de feira com frutas e verduras frescas"
@@ -361,7 +361,7 @@ const faq = [
       <div class="container-page">
         <div class="grid gap-6 md:grid-cols-3">
           <div v-for="value in values" :key="value.title" class="flex gap-4">
-            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-soft">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white keep-white text-brand-700 shadow-soft">
               <font-awesome-icon :icon="value.icon" />
             </span>
             <div>
@@ -396,7 +396,7 @@ const faq = [
         <div class="relative mt-6 flex flex-wrap gap-3 lg:mt-0">
           <RouterLink
             to="/entrar"
-            class="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-brand-800 transition hover:bg-brand-50"
+            class="inline-flex h-12 items-center gap-2 rounded-full bg-white keep-white px-6 text-sm font-semibold text-brand-800 transition hover:bg-brand-50"
           >
             Quero vender
             <font-awesome-icon :icon="faArrowRight" />

@@ -5,9 +5,12 @@ encontra produtos frescos, cestas semanais e produtores da região, monta o
 carrinho e finaliza com Pix ou cartão simulados. Produtores, entregadores e a
 equipe administrativa têm áreas próprias, com fluxos de ponta a ponta.
 
-> **Status:** fases F1, F2 e F3 concluídas. São 44 rotas navegáveis, 43 delas
-> previstas no sitemap original, mais o detalhe de pedido do admin. O projeto é
-> **somente frontend**: não há backend, API real, cobrança ou envio de e-mail.
+> **Status:** fases F1, F2 e F3 concluídas, mais as seis evoluções desta rodada:
+> autopreenchimento fictício, tema escuro, Mercado com localização e produtores,
+> foto real de produto, publicação imediata no catálogo e busca sem resultados com
+> recomendações. São 44 rotas navegáveis, 43 delas previstas no sitemap original,
+> mais o detalhe de pedido do admin. O projeto é **somente frontend**: não há
+> backend, API real, cobrança ou envio de e-mail.
 
 **Repositório:** [github.com/hipedr/hora-da-feira-frontend](https://github.com/hipedr/hora-da-feira-frontend)
 
@@ -65,6 +68,20 @@ Acessibilidade: estados nunca dependem só da cor; todo badge leva texto e/ou
 Capturas reais do protótipo em **1280×900**, com dados de demonstração, salvas em
 [`docs/screenshots`](./docs/screenshots). Todas foram geradas pelo próprio
 projeto com `npm run screenshots` — veja [Como rodar](#como-roda).
+
+### Recursos desta fase
+
+<p>
+  <img src="./docs/screenshots/27-produtor-novo-produto.webp" alt="Novo produto com envio de foto real e prévia do anúncio" width="49%">
+  <img src="./docs/screenshots/28-checkout-dados-ficticios.webp" alt="Checkout preenchido com dados fictícios em um clique" width="49%">
+  <img src="./docs/screenshots/29-cadastro-dados-ficticios.webp" alt="Cadastro com nome, e-mail e senha fictícios" width="49%">
+  <img src="./docs/screenshots/30-mercado-busca-vazia.webp" alt="Busca sem resultados com produtos recomendados" width="49%">
+  <img src="./docs/screenshots/31-mercado-produto-criado.webp" alt="Produto recém-criado aparecendo na busca do Mercado" width="49%">
+  <img src="./docs/screenshots/35-mercado-compras-recentes.webp" alt="Mercado com compras recentes do comprador" width="49%">
+  <img src="./docs/screenshots/32-home-modo-escuro.webp" alt="Home no modo escuro" width="49%">
+  <img src="./docs/screenshots/33-mercado-modo-escuro.webp" alt="Mercado no modo escuro" width="49%">
+  <img src="./docs/screenshots/34-produtor-produtos-modo-escuro.webp" alt="Meus produtos no modo escuro" width="49%">
+</p>
 
 ### Comprador
 
@@ -156,7 +173,8 @@ npm run screenshots -- 01-home 18-admin-painel   # apenas algumas
 
 O script usa o Chrome instalado (ou `CHROME_PATH`), abre as rotas, injeta dados
 de demonstração no `localStorage` e salva os arquivos em WebP. As capturas de
-menu mobile usam viewport de 390×844 e abrem o drawer antes de fotografar.
+menu mobile usam viewport de 390×844 e abrem o drawer antes de fotografar; as de
+tema escuro injetam a preferência `dark` antes de carregar a página.
 
 > **Sempre que a interface mudar, rode `npm run screenshots` e versione as
 > imagens junto com o código.** Elas são a documentação visual do projeto e
@@ -237,6 +255,13 @@ cesta; veja [O que ficou fora](#o-que-ficou-fora).
 
 - Home com hero, categorias, destaques, cestas, produtores e “como funciona”.
 - Mercado com busca, filtros por categoria/orgânico/preço e ordenação.
+- Localização de entrega com bairro salvo e opção “usar minha localização”.
+- Mercado com produtores próximos, compras recentes e recomendações baseadas em
+  pedidos e favoritos.
+- Busca sem correspondências mostra “nenhum resultado” e, logo abaixo, produtos
+  recomendados — sem beco sem saída.
+- Checkout com botão de dados fictícios para contato, endereço e cartão.
+- Tema claro/escuro persistido, com toggle no header e nas áreas internas.
 - Página de produto com produtor, safra, avaliações, estoque e adição ao carrinho.
 - Perfil de produtor com história, certificações, produtos e avaliações.
 - Cestas semanais com assinatura, pausa e retomada.
@@ -246,7 +271,7 @@ cesta; veja [O que ficou fora](#o-que-ficou-fora).
 - Confirmação do pedido e acompanhamento com timeline, mapa e ações de demo.
 - Minha conta com pedidos, endereços, favoritos e dados.
 - Minhas assinaturas, central de notificações, login, cadastro e recuperação de
-  senha.
+  senha. Cadastro aceita preenchimento fictício de nome, e-mail, senha e termos.
 
 ### Produtor
 
@@ -255,7 +280,11 @@ cesta; veja [O que ficou fora](#o-que-ficou-fora).
 - Produtos com busca, edição inline de preço/estoque, pausa/reativação e ações
   em lote.
 - Cadastro e edição de produto com categoria, preço, unidade, estoque, safra,
-  foto e descrição.
+  foto real, descrição e prévia do anúncio.
+- Foto obrigatória no cadastro: JPG, PNG ou WebP até 12 MB, redimensionada no
+  navegador e salva como data URL. A edição preserva a foto enviada.
+- Produto criado entra na hora no Mercado, na busca, na página do produtor e nos
+  filtros, inclusive após recarregar a página.
 - Cestas com criação, pausa e retomada.
 - Agenda com dias de entrega, janelas, dias de colheita, capacidade e pausa de
   férias.
@@ -398,6 +427,8 @@ Não há banco de dados. Cada navegador guarda seu próprio estado:
 | `hdf.baskets.v1` | Assinaturas de cestas do comprador |
 | `hdf.profile.v1` | Dados e endereços do comprador |
 | `hdf.notifications.v1` | Notificações e leituras |
+| `hdf.theme.v1` | Preferência de tema (`light` ou `dark`) |
+| `hdf.location.v1` | Bairro de entrega e localização do dispositivo |
 
 Para voltar ao estado inicial da demonstração, limpe o `localStorage` do site e
 recarregue a página.
@@ -424,11 +455,13 @@ src/
   mocks/              produtores, produtos, cestas, categorias, fotos e geo
   pages/              comprador, produtor/, courier/ e admin/
   router/             rotas, títulos e guards por perfil
-  services/           BRL, CEP, distância, status de pedido e ícones
-  stores/             auth, cart, catalog, orders, producer, courier, admin etc.
+  services/           BRL, CEP, distância, status de pedido, ícones,
+                      dados fictícios e compressão de foto
+  stores/             auth, cart, catalog, orders, producer, courier, admin,
+                      theme, location etc.
   styles/             tokens Tailwind v4 e utilitários
   types/              tipos de domínio
-docs/screenshots/     26 capturas de tela do protótipo (WebP)
+docs/screenshots/     35 capturas de tela do protótipo (WebP)
 scripts/screenshots.mjs  gera as capturas a partir do dev server
 public/photos/        fotos locais + CREDITS.md
 ```
@@ -438,16 +471,20 @@ public/photos/        fotos locais + CREDITS.md
 ## Qualidade e verificação
 
 - `npm run typecheck` e `npm run build` passam sem erros.
-- Fluxos verificados no navegador, em viewport mobile:
+- Fluxos verificados no navegador, em viewport mobile e desktop:
   - compra completa com Pix e cartão, confirmação e acompanhamento;
+  - checkout e cadastro com dados fictícios de um clique;
+  - tema escuro em home, mercado, painel do produtor e drawer mobile;
+  - criação de produto com upload de foto, publicação no Mercado e busca;
+  - busca sem resultados com recomendações;
   - painel do produtor: pedidos, estoque, produtos, cestas, agenda, ganhos e
     perfil;
   - entregador: cadastro, aceite de corrida, coleta, entrega, ganhos e perfil;
   - admin: aprovações, bloqueios, pedidos, categorias, cestas, disputas,
     financeiro e configurações.
 - Sem erros de console nos fluxos testados.
-- As 26 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
-  a uma, com dados de demonstração, em 1280×900.
+- As 35 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
+  a uma, com dados de demonstração, em 1280×900 (desktop) e 390×844 (mobile).
 - Build de produção gera chunks por rota e mapa carregado sob demanda.
 
 ---

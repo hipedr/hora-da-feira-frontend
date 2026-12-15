@@ -14,6 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { useAdminStore } from '@/stores/admin'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 
 const route = useRoute()
 const store = useAdminStore()
@@ -51,13 +52,16 @@ function isActive(link: { to: string; exact?: boolean }) {
             Equipe Hora da Feira · visão consolidada da plataforma
           </p>
         </div>
-        <RouterLink
-          to="/"
-          class="inline-flex h-10 items-center gap-2 rounded-full border border-brand-200 bg-white px-4 text-sm font-semibold text-brand-800 hover:border-brand-400"
-        >
-          <font-awesome-icon :icon="faArrowUpRightFromSquare" />
-          Ver o site
-        </RouterLink>
+        <div class="flex items-center gap-2">
+          <RouterLink
+            to="/"
+            class="inline-flex h-10 items-center gap-2 rounded-full border border-brand-200 bg-white px-4 text-sm font-semibold text-brand-800 hover:border-brand-400"
+          >
+            <font-awesome-icon :icon="faArrowUpRightFromSquare" />
+            Ver o site
+          </RouterLink>
+          <ThemeToggle />
+        </div>
       </div>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[230px_1fr]">

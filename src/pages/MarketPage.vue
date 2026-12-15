@@ -1,15 +1,34 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { faLeaf, faMagnifyingGlass, faSliders, faXmark } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowRight,
+  faClockRotateLeft,
+  faLeaf,
+  faLocationCrosshairs,
+  faLocationDot,
+  faMagnifyingGlass,
+  faSliders,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import type { ProductWithProducer } from '@/types'
+import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
+import { useLocationStore } from '@/stores/location'
+import { useOrdersStore } from '@/stores/orders'
+import { useProfileStore } from '@/stores/profile'
 import { brl } from '@/services/format'
 import { categoryIcon } from '@/services/icons'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ProductCard from '@/components/marketplace/ProductCard.vue'
+import ProducerCard from '@/components/marketplace/ProducerCard.vue'
 
 const route = useRoute()
+const auth = useAuthStore()
 const catalog = useCatalogStore()
+const location = useLocationStore()
+const orders = useOrdersStore()
+const profile = useProfileStore()
 
 const search = ref(String(route.query.q ?? ''))
 const selectedCategories = ref<string[]>(
@@ -79,7 +98,75 @@ const hasFilters = computed(
     maxDistance.value < 100,
 )
 
+const hasSearch = computed(() => Boolean(search.value.trim()))
+const searchTerm = computed(() => search.value.trim())
 const maxPriceLabel = computed(() => brl(maxPrice.value))
+
+const recentProducts = computed<ProductWithProducer[]>(() => {
+  const seen = new Set<string>()
+  const result: ProductWithProducer[] = []
+  for (const order of orders.sorted.slice(0, 5)) {
+    for (const item of order.items) {
+      if (seen.has(item.productId)) continue
+      seen.add(item.productId)
+      const product = catalog.allWithProducer.find((entry) => entry.id === item.productId)
+      if (product) result.push(product)
+      if (result.length === 4) return result
+    }
+  }
+  return result
+})
+
+const affinityCategories = computed(() => {
+  const categories = new Set<string>()
+  for (const order of orders.sorted.slice(0, 3)) {
+    for (const item of order.items) {
+      const product = catalog.productById(item.productId)
+      if (product) categories.add(product.category)
+    }
+  }
+  for (const id of profile.favorites) {
+    const product = catalog.productById(id)
+    if (product) categories.add(product.category)
+  }
+  return categories
+})
+
+const recommendedProducts = computed(() => {
+  const recentIds = new Set(recentProducts.value.map((product) => product.id))
+  const pool = catalog.allWithProducer.filter(
+    (product) => product.stock > 0 && !recentIds.has(product.id),
+  )
+  const preferred = affinityCategories.value.size
+    ? pool.filter((product) => affinityCategories.value.has(product.category))
+    : []
+  const source = preferred.length ? preferred : pool
+  if (!source.length) return catalog.featuredProducts.slice(0, 4)
+  return [...source]
+    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
+    .slice(0, 4)
+})
+
+const otherRecommendations = computed(() => {
+  const shown = new Set(filtered.value.map((product) => product.id))
+  return catalog.allWithProducer
+    .filter((product) => !shown.has(product.id) && product.stock > 0)
+    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
+    .slice(0, 4)
+})
+
+const nearbyProducers = computed(() =>
+  [...catalog.allProducers]
+    .sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating)
+    .slice(0, 4),
+)
+
+const locationMessage = computed(() => {
+  if (location.error) return location.error
+  if (location.locating) return 'Buscando sua localização…'
+  if (location.isDevice) return `Localização atual definida: perto de ${location.selected.label}.`
+  return ''
+})
 
 function resetFilters() {
   search.value = ''
@@ -88,6 +175,14 @@ function resetFilters() {
   maxPrice.value = 50
   maxDistance.value = 100
   sort.value = 'relevance'
+}
+
+function changeLocation(event: Event) {
+  location.select((event.target as HTMLSelectElement).value)
+}
+
+async function useCurrentLocation() {
+  await location.detect()
 }
 </script>
 
@@ -130,7 +225,101 @@ function resetFilters() {
         </div>
       </div>
 
-      <div class="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <!-- Localização -->
+      <div class="mt-5 rounded-card border border-gray-100 bg-white p-4 shadow-soft">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+            <font-awesome-icon :icon="faLocationDot" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Entregar em</p>
+            <p class="truncate text-sm font-bold text-gray-900">{{ location.label }}</p>
+            <p class="truncate text-xs text-gray-500">{{ location.detail }}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="localizacao" class="sr-only">Escolher bairro de entrega</label>
+            <select
+              id="localizacao"
+              :value="location.selectedId"
+              class="h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium text-gray-800"
+              @change="changeLocation"
+            >
+              <option v-for="option in location.options" :key="option.id" :value="option.id">
+                {{ option.label }}
+              </option>
+            </select>
+            <button
+              type="button"
+              class="inline-flex h-10 items-center gap-2 rounded-full border border-brand-200 px-3 text-xs font-semibold text-brand-800 transition hover:bg-brand-50 disabled:cursor-wait disabled:opacity-70"
+              :disabled="location.locating"
+              @click="useCurrentLocation"
+            >
+              <font-awesome-icon
+                :icon="faLocationCrosshairs"
+                :class="location.locating ? 'animate-spin' : ''"
+              />
+              {{ location.locating ? 'Localizando…' : 'Usar minha localização' }}
+            </button>
+          </div>
+        </div>
+        <p
+          v-if="locationMessage"
+          class="mt-2 text-xs"
+          :class="location.error ? 'text-tomato-700' : 'text-gray-500'"
+          :role="location.error ? 'alert' : 'status'"
+          aria-live="polite"
+        >
+          {{ locationMessage }}
+        </p>
+      </div>
+
+      <!-- Compras recentes -->
+      <section v-if="auth.isLoggedIn" class="mt-8" aria-labelledby="compras-recentes">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="compras-recentes" class="flex items-center gap-2 text-lg font-bold text-gray-900">
+              <font-awesome-icon :icon="faClockRotateLeft" class="text-brand-600" />
+              Compras recentes
+            </h2>
+            <p class="mt-0.5 text-xs text-gray-500">
+              {{
+                recentProducts.length
+                  ? 'Repita um item do seu último pedido em um clique.'
+                  : 'Seu histórico aparece aqui depois da primeira compra.'
+              }}
+            </p>
+          </div>
+          <RouterLink
+            to="/conta"
+            class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900"
+          >
+            Ver meus pedidos
+            <font-awesome-icon :icon="faArrowRight" class="text-xs" />
+          </RouterLink>
+        </div>
+
+        <div v-if="recentProducts.length" class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ProductCard v-for="product in recentProducts" :key="product.id" :product="product" />
+        </div>
+        <RouterLink
+          v-else
+          to="/cestas"
+          class="mt-4 flex items-center justify-between gap-4 rounded-card border border-dashed border-gray-200 bg-white p-4 transition hover:border-brand-300"
+        >
+          <span class="flex items-center gap-3">
+            <span class="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-brand-700">
+              <font-awesome-icon :icon="faLeaf" />
+            </span>
+            <span>
+              <span class="block text-sm font-semibold text-gray-900">Comece por uma cesta pronta</span>
+              <span class="block text-xs text-gray-500">O melhor da colheita da semana, sem escolher item por item.</span>
+            </span>
+          </span>
+          <font-awesome-icon :icon="faArrowRight" class="text-brand-600" />
+        </RouterLink>
+      </section>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
         <!-- Filtros -->
         <aside id="filtros-mercado" :class="filtersOpen ? 'block' : 'hidden lg:block'">
           <div class="lg:sticky lg:top-24">
@@ -230,18 +419,117 @@ function resetFilters() {
             <ProductCard v-for="product in filtered" :key="product.id" :product="product" />
           </div>
 
-          <div v-else class="rounded-card border border-dashed border-gray-200 bg-white px-6 py-16 text-center">
-            <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-xl text-brand-700">
-              <font-awesome-icon :icon="faMagnifyingGlass" />
-            </span>
-            <h2 class="mt-4 text-lg font-semibold text-gray-900">Nada por aqui ainda</h2>
-            <p class="mx-auto mt-1 max-w-sm text-sm text-gray-600">
-              Não encontramos produtos com esses filtros. Tente ampliar a distância ou limpar a busca.
-            </p>
-            <BaseButton class="mt-5" variant="secondary" @click="resetFilters">Limpar filtros</BaseButton>
-          </div>
+          <template v-else>
+            <div class="rounded-card border border-dashed border-gray-200 bg-white px-6 py-14 text-center">
+              <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-xl text-brand-700">
+                <font-awesome-icon :icon="faMagnifyingGlass" />
+              </span>
+              <h2 class="mt-4 text-lg font-semibold text-gray-900">
+                {{
+                  hasSearch
+                    ? `Nenhum resultado para “${searchTerm}”`
+                    : 'Nenhum produto com esses filtros'
+                }}
+              </h2>
+              <p class="mx-auto mt-1 max-w-md text-sm text-gray-600">
+                {{
+                  hasSearch
+                    ? 'Tente outro nome ou remova os filtros. Enquanto isso, separamos produtos parecidos com o que você procura.'
+                    : 'Tente ampliar a distância ou limpar os filtros para ver mais produtores.'
+                }}
+              </p>
+              <div class="mt-5 flex flex-wrap justify-center gap-2">
+                <BaseButton variant="secondary" @click="resetFilters">Limpar busca e filtros</BaseButton>
+                <RouterLink
+                  to="/cestas"
+                  class="inline-flex h-11 items-center justify-center rounded-full border border-gray-200 px-5 text-sm font-semibold text-gray-700 transition hover:border-brand-300"
+                >
+                  Ver cestas semanais
+                </RouterLink>
+              </div>
+            </div>
+
+            <section class="mt-6" aria-labelledby="recomendados-sem-resultado">
+              <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h3 id="recomendados-sem-resultado" class="text-sm font-bold text-gray-900">
+                    Produtos recomendados
+                  </h3>
+                  <p class="mt-0.5 text-xs text-gray-500">
+                    Uma seleção do que está fresco e bem avaliado esta semana.
+                  </p>
+                </div>
+                <RouterLink
+                  to="/mercado"
+                  class="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900"
+                >
+                  Ver mercado completo
+                  <font-awesome-icon :icon="faArrowRight" class="text-[10px]" />
+                </RouterLink>
+              </div>
+              <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <ProductCard
+                  v-for="product in recommendedProducts"
+                  :key="product.id"
+                  :product="product"
+                />
+              </div>
+            </section>
+          </template>
         </div>
       </div>
+
+      <!-- Produtores -->
+      <section class="mt-12" aria-labelledby="produtores-mercado">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="produtores-mercado" class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+              Produtores perto de você
+            </h2>
+            <p class="mt-1 text-sm text-gray-600">
+              Visite a loja de cada produtor e veja tudo o que está sendo colhido agora.
+            </p>
+          </div>
+          <span class="text-xs font-medium text-gray-500">
+            Ordenados pela distância até {{ location.selected.label }}
+          </span>
+        </div>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ProducerCard
+            v-for="producer in nearbyProducers"
+            :key="producer.id"
+            :producer="producer"
+          />
+        </div>
+      </section>
+
+      <!-- Outras recomendações -->
+      <section v-if="filtered.length" class="mt-12" aria-labelledby="outras-recomendacoes">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="outras-recomendacoes" class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+              Outras recomendações
+            </h2>
+            <p class="mt-1 text-sm text-gray-600">
+              Baseadas nas suas compras, favoritos e nas avaliações da feira.
+            </p>
+          </div>
+          <RouterLink
+            to="/cestas"
+            class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900"
+          >
+            Conhecer as cestas
+            <font-awesome-icon :icon="faArrowRight" class="text-xs" />
+          </RouterLink>
+        </div>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ProductCard
+            v-for="product in otherRecommendations"
+            :key="product.id"
+            :product="product"
+          />
+        </div>
+      </section>
     </div>
   </div>
 </template>

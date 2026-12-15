@@ -84,3 +84,311 @@
     @apply text-gray-600 transition-colors hover:text-brand-700;
   }
 }
+
+/* ------------------------------------------------------------------ tema escuro
+   Os utilitários do Tailwind v4 apontam para as mesmas variáveis de tema.
+   Em vez de repetir `dark:` em centenas de classes, o tema escuro redefine
+   superfícies, texto e bordas usados pelo produto. Cores de marca em blocos
+   escuros (bg-brand-800/900) e textos `text-white` continuam intactos. */
+
+.dark {
+  color-scheme: dark;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -16px rgb(0 0 0 / 0.55);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+}
+
+.dark body {
+  background-color: #0a1310;
+  color: #f1f6f3;
+}
+
+.dark ::selection {
+  background-color: #064e3b;
+  color: #d1fae5;
+}
+
+.dark :focus-visible {
+  outline-color: #34d399;
+}
+
+/* Superfícies */
+.dark .bg-white,
+.dark .bg-white\/80,
+.dark .bg-white\/90,
+.dark .bg-white\/95 {
+  background-color: #0f1b17;
+}
+
+/* Componente compartilhado que aplica `bg-white` em tempo de build. */
+.dark .card-surface {
+  background-color: #0f1b17;
+  border-color: #1e2f29;
+}
+
+.dark .bg-white\/80 {
+  background-color: rgb(15 27 23 / 0.8);
+}
+
+.dark .bg-white\/90 {
+  background-color: rgb(15 27 23 / 0.9);
+}
+
+.dark .bg-white\/95 {
+  background-color: rgb(15 27 23 / 0.95);
+}
+
+.dark .bg-gray-50,
+.dark .bg-gray-50\/60,
+.dark .bg-gray-50\/70 {
+  background-color: #0b1612;
+}
+
+.dark .bg-gray-50\/60 {
+  background-color: rgb(11 22 18 / 0.6);
+}
+
+.dark .bg-gray-50\/70 {
+  background-color: rgb(11 22 18 / 0.7);
+}
+
+.dark .bg-gray-100 {
+  background-color: #16241f;
+}
+
+.dark .bg-gray-200 {
+  background-color: #1e302a;
+}
+
+.dark .bg-gray-300 {
+  background-color: #2a4038;
+}
+
+.dark .bg-brand-50,
+.dark .bg-brand-50\/40,
+.dark .bg-brand-50\/50,
+.dark .bg-brand-50\/60,
+.dark .bg-brand-50\/70 {
+  background-color: #0d2a22;
+}
+
+.dark .bg-brand-50\/40 {
+  background-color: rgb(13 42 34 / 0.4);
+}
+
+.dark .bg-brand-50\/50 {
+  background-color: rgb(13 42 34 / 0.5);
+}
+
+.dark .bg-brand-50\/60 {
+  background-color: rgb(13 42 34 / 0.6);
+}
+
+.dark .bg-brand-50\/70 {
+  background-color: rgb(13 42 34 / 0.7);
+}
+
+.dark .bg-brand-100 {
+  background-color: #123a2e;
+}
+
+.dark .bg-tomato-50 {
+  background-color: #2b1512;
+}
+
+.dark .bg-tomato-100 {
+  background-color: #3a1a15;
+}
+
+/* Texto */
+.dark .text-gray-900 {
+  color: #f1f6f3;
+}
+
+.dark .text-gray-800 {
+  color: #e4ece8;
+}
+
+.dark .text-gray-700 {
+  color: #cfdad5;
+}
+
+.dark .text-gray-600 {
+  color: #b3c3bd;
+}
+
+.dark .text-gray-500 {
+  color: #93a69f;
+}
+
+.dark .text-gray-400 {
+  color: #7d918a;
+}
+
+.dark .text-gray-300,
+.dark .text-gray-200 {
+  color: #687d76;
+}
+
+.dark .text-brand-950,
+.dark .text-brand-900 {
+  color: #d1fae5;
+}
+
+.dark .text-brand-800,
+.dark .text-brand-700 {
+  color: #6ee7b7;
+}
+
+.dark .text-brand-600 {
+  color: #34d399;
+}
+
+.dark .text-tomato-900,
+.dark .text-tomato-800,
+.dark .text-tomato-700 {
+  color: #ffb4a3;
+}
+
+.dark .text-tomato-600 {
+  color: #ff9c85;
+}
+
+/* Bordas, divisores e anéis */
+.dark .border-gray-100 {
+  border-color: #1e2f29;
+}
+
+.dark .border-gray-200 {
+  border-color: #273c34;
+}
+
+.dark .border-gray-300 {
+  border-color: #334d43;
+}
+
+.dark .border-brand-100 {
+  border-color: #173f33;
+}
+
+.dark .border-brand-200 {
+  border-color: #1f5a47;
+}
+
+.dark .border-brand-300 {
+  border-color: #2a6e56;
+}
+
+.dark .border-tomato-200 {
+  border-color: #6b2d24;
+}
+
+.dark .border-tomato-300 {
+  border-color: #7a3227;
+}
+
+.dark .border-tomato-400 {
+  border-color: #9c3a2b;
+}
+
+.dark .border-white {
+  border-color: #0f1b17;
+}
+
+.dark .divide-gray-50 > :not(:last-child),
+.dark .divide-gray-100 > :not(:last-child) {
+  border-color: #1e2f29;
+}
+
+.dark .ring-gray-200 {
+  --tw-ring-color: #273c34;
+}
+
+.dark .ring-brand-100 {
+  --tw-ring-color: #173f33;
+}
+
+.dark .ring-brand-200 {
+  --tw-ring-color: #1f5a47;
+}
+
+/* Estados interativos */
+.dark .hover\:bg-white:hover,
+.dark .focus-within\:bg-white:focus-within {
+  background-color: #142420;
+}
+
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover {
+  background-color: #16241f;
+}
+
+.dark .hover\:bg-brand-50:hover,
+.dark .hover\:bg-brand-50\/30:hover {
+  background-color: #0d2a22;
+}
+
+.dark .hover\:bg-tomato-50:hover,
+.dark .hover\:bg-tomato-100:hover {
+  background-color: #2b1512;
+}
+
+.dark .hover\:text-gray-800:hover,
+.dark .hover\:text-gray-900:hover {
+  color: #f1f6f3;
+}
+
+.dark .hover\:text-brand-700:hover,
+.dark .hover\:text-brand-800:hover,
+.dark .hover\:text-brand-900:hover {
+  color: #a7f3d0;
+}
+
+.dark .hover\:border-gray-200:hover,
+.dark .hover\:border-gray-300:hover {
+  border-color: #334d43;
+}
+
+.dark .hover\:border-brand-200:hover,
+.dark .hover\:border-brand-300:hover {
+  border-color: #2a6e56;
+}
+
+.dark .group:hover .group-hover\:text-brand-700 {
+  color: #6ee7b7;
+}
+
+.dark .disabled\:bg-gray-300:disabled {
+  background-color: #2a4038;
+}
+
+/* Elementos que continuam brancos sobre fotos e blocos escuros */
+.dark .keep-white {
+  background-color: #fff;
+  color: #064e3b;
+}
+
+.dark .keep-white:hover {
+  background-color: #ecfdf5;
+  color: #064e3b;
+}
+
+.dark .keep-white-ring {
+  border-color: #fff;
+}
+
+/* Campos nativos e placeholders */
+.dark .placeholder\:text-gray-400::placeholder,
+.dark .placeholder\:text-gray-500::placeholder {
+  color: #7d918a;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  color-scheme: dark;
+}
+
+.dark select option {
+  background-color: #0f1b17;
+  color: #f1f6f3;
+}

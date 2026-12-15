@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import QRCode from 'qrcode'
 import {
@@ -10,6 +10,7 @@ import {
   faSeedling,
   faStore,
   faTruckFast,
+  faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import type { OrderItem } from '@/types'
 import { useAuthStore } from '@/stores/auth'
@@ -18,6 +19,7 @@ import { useCatalogStore } from '@/stores/catalog'
 import { useOrdersStore } from '@/stores/orders'
 import { useProfileStore } from '@/stores/profile'
 import { brl } from '@/services/format'
+import { fakeAddress, fakeCard, fakePerson } from '@/services/fakeData'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 
@@ -51,6 +53,30 @@ const card = ref({ number: '', name: '', expiry: '', cvv: '' })
 const errors = ref<Record<string, string>>({})
 const copied = ref(false)
 const qr = ref('')
+const exampleFilled = ref(false)
+let exampleTimer: number | undefined
+
+onBeforeUnmount(() => window.clearTimeout(exampleTimer))
+
+function fillExample() {
+  const person = fakePerson()
+  const address = fakeAddress()
+  form.value = {
+    ...form.value,
+    name: person.name,
+    email: person.email,
+    phone: person.phone,
+    cep: address.cep,
+    address: address.street,
+    number: address.number,
+    complement: address.complement,
+  }
+  card.value = fakeCard(person.name)
+  errors.value = {}
+  exampleFilled.value = true
+  window.clearTimeout(exampleTimer)
+  exampleTimer = window.setTimeout(() => (exampleFilled.value = false), 5000)
+}
 
 const pixCode =
   '00020126580014BR.GOV.BCB.PIX0136hora-da-feira-demo-pix-2026520400005303986540510.005802BR5920HORA DA FEIRA LTDA6009SAO PAULO62070503***6304ABCD'
@@ -226,7 +252,21 @@ function submit() {
         <div class="space-y-5">
           <!-- Contato -->
           <section class="rounded-card border border-gray-100 bg-white p-5 shadow-soft">
-            <h2 class="text-lg font-bold text-gray-900">Seus dados</h2>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-lg font-bold text-gray-900">Seus dados</h2>
+              <button
+                type="button"
+                data-autofill
+                class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-3 py-1.5 text-xs font-semibold text-brand-800 transition hover:bg-brand-50"
+                @click="fillExample"
+              >
+                <font-awesome-icon :icon="faWandMagicSparkles" />
+                Preencher com dados fictícios
+              </button>
+            </div>
+            <p v-if="exampleFilled" class="mt-2 text-xs text-brand-700" role="status" aria-live="polite">
+              Dados de exemplo preenchidos. Ajuste o que quiser antes de confirmar.
+            </p>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
               <div class="sm:col-span-2">
                 <label for="nome" class="text-sm font-medium text-gray-800">Nome completo</label>

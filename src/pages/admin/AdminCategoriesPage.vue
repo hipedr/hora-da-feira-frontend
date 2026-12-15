@@ -273,7 +273,7 @@ function remove(entry: AdminCategory) {
               :class="entry.active ? 'bg-brand-600' : 'bg-gray-300'"
             >
               <span
-                class="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform"
+                class="absolute top-0.5 h-4 w-4 rounded-full bg-white keep-white transition-transform"
                 :class="entry.active ? 'translate-x-[18px]' : 'translate-x-0.5'"
               />
             </span>
@@ -292,7 +292,7 @@ function remove(entry: AdminCategory) {
               :class="entry.featured ? 'bg-brand-600' : 'bg-gray-300'"
             >
               <span
-                class="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform"
+                class="absolute top-0.5 h-4 w-4 rounded-full bg-white keep-white transition-transform"
                 :class="entry.featured ? 'translate-x-[18px]' : 'translate-x-0.5'"
               />
             </span>

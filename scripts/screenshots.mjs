@@ -2,12 +2,13 @@
  * Gera as capturas de tela em docs/screenshots a partir do servidor de dev.
  *
  * Uso:
- *   npm run dev                    # em outro terminal, em http://127.0.0.1:5173
+ *   npm run dev                    # em outro terminal, em http://localhost:5173
  *   node scripts/screenshots.mjs   # todas as telas
  *   node scripts/screenshots.mjs 01-home 23-mobile-menu-produtor
  *
- * Cada item de `shots` pode definir `width`, `height`, `mobile` (viewport) e
- * `click` (seletor clicado antes da captura), usado nas telas de menu mobile.
+ * Cada item de `shots` pode definir `width`, `height`, `mobile` (viewport),
+ * `click` (seletor clicado antes da captura) e `init` (script executado depois
+ * do seed do localStorage, útil para abrir a tela no modo escuro).
  *
  * Requer o Chrome instalado. Para apontar outro navegador Chromium, defina
  * CHROME_PATH. Nada disso entra no build: o script é só para documentação.
@@ -21,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const OUT = path.resolve(here, '..', 'docs', 'screenshots')
-const BASE = process.env.SCREENSHOT_BASE ?? 'http://127.0.0.1:5173'
+const BASE = process.env.SCREENSHOT_BASE ?? 'http://localhost:5173'
 const PORT = Number(process.env.SCREENSHOT_PORT ?? 9340)
 const WIDTH = 1280
 const HEIGHT = 900
@@ -146,6 +147,36 @@ const cart = [
   { productId: 'p19', qty: 1 },
 ]
 
+// Produto criado no painel do produtor, com foto real enviada pelo vendedor.
+const createdProduct = {
+  id: 'pc-demo-mel',
+  slug: 'mel-silvestre-da-mata',
+  name: 'Mel silvestre da mata',
+  category: 'doces',
+  producerId: 'f01',
+  price: 32.5,
+  unit: 'pote 500 g',
+  organic: true,
+  stock: 12,
+  rating: 5,
+  reviewCount: 0,
+  image: '/photos/honey.jpg',
+  harvest: 'Colhido hoje',
+  description: 'Mel cru de floresta, colhido sem aquecimento e com aroma de eucalipto.',
+  tags: ['mel cru', 'floresta'],
+  active: true,
+}
+
+const producerState = {
+  patches: {},
+  customProducts: [createdProduct],
+  pausedBaskets: [],
+  customBaskets: [],
+  profile: null,
+  seededOrders: [],
+  availability: null,
+}
+
 const courierProfile = {
   activeOrderId: null,
   completed: [],
@@ -239,6 +270,48 @@ const shots = [
     mobile: true,
     click: 'button[aria-controls="menu-mobile"]',
   },
+  // Recursos desta fase: foto real, autopreenchimento, busca vazia e tema escuro.
+  { name: '27-produtor-novo-produto', path: '/produtor/produtos/novo', session: producer },
+  {
+    name: '28-checkout-dados-ficticios',
+    path: '/checkout',
+    session: buyer,
+    cart,
+    profile,
+    click: '[data-autofill]',
+  },
+  { name: '29-cadastro-dados-ficticios', path: '/cadastrar', session: null, click: '[data-autofill]' },
+  {
+    name: '30-mercado-busca-vazia',
+    path: '/mercado?q=abacaxi%20do%20deserto',
+    session: null,
+  },
+  {
+    name: '31-mercado-produto-criado',
+    path: '/mercado?q=da%20mata',
+    session: null,
+    producer: producerState,
+  },
+  { name: '32-home-modo-escuro', path: '/', session: null, init: "localStorage.setItem('hdf.theme.v1', 'dark')" },
+  {
+    name: '33-mercado-modo-escuro',
+    path: '/mercado',
+    session: null,
+    init: "localStorage.setItem('hdf.theme.v1', 'dark')",
+  },
+  {
+    name: '34-produtor-produtos-modo-escuro',
+    path: '/produtor/produtos',
+    session: producer,
+    init: "localStorage.setItem('hdf.theme.v1', 'dark')",
+  },
+  {
+    name: '35-mercado-compras-recentes',
+    path: '/mercado',
+    session: buyer,
+    orders: [dispatchedOrder, deliveredOrder],
+    profile,
+  },
 ]
 
 const storageKeys = {
@@ -247,6 +320,7 @@ const storageKeys = {
   orders: 'hdf.orders.v1',
   profile: 'hdf.profile.v1',
   courier: 'hdf.courier.v1',
+  producer: 'hdf.producer.v1',
 }
 
 /* --------------------------------------------------------------- navegador */
@@ -423,7 +497,8 @@ for (const shot of selected) {
     .join('\n    ')
 
   try {
-    await evaluate(`(() => { localStorage.clear(); ${seed} return true; })()`)
+    const init = shot.init ?? "localStorage.setItem('hdf.theme.v1', 'light')"
+    await evaluate(`(() => { localStorage.clear(); ${seed} ${init}; return true; })()`)
     await setViewport(shot.width ?? WIDTH, shot.height ?? HEIGHT, shot.mobile ?? false)
     await navigate(`${BASE}${shot.path}`)
     await sleep(900)

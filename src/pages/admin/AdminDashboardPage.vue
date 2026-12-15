@@ -332,7 +332,7 @@ const statusSummary = computed(() => {
           class="inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700"
         >
           {{ entry.label }}
-          <span class="rounded-full bg-white px-1.5 text-[11px] font-bold text-gray-900">{{ entry.count }}</span>
+          <span class="rounded-full bg-white keep-white px-1.5 text-[11px] font-bold text-gray-900">{{ entry.count }}</span>
         </span>
       </div>
     </section>

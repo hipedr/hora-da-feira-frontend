@@ -9,7 +9,7 @@ import type {
   Producer,
   Product,
 } from '@/types'
-import { photo, type PhotoKey } from '@/mocks/images'
+import { photo } from '@/mocks/images'
 import { nextStatus } from '@/services/orders'
 import { useCatalogStore } from './catalog'
 import { useOrdersStore } from './orders'
@@ -21,6 +21,7 @@ interface ProductPatch {
   price?: number
   stock?: number
   active?: boolean
+  image?: string
 }
 
 interface ProducerState {
@@ -72,17 +73,6 @@ function load(): ProducerState {
   } catch {
     return emptyState
   }
-}
-
-const categoryImage: Record<CategorySlug, PhotoKey> = {
-  hortalicas: 'lettuce',
-  frutas: 'strawberries',
-  'ovos-laticinios': 'eggs',
-  padaria: 'bread',
-  graos: 'rice',
-  doces: 'honey',
-  'flores-mudas': 'flowers',
-  bebidas: 'juice',
 }
 
 function buildSeedOrders(catalog: ReturnType<typeof useCatalogStore>): Order[] {
@@ -235,6 +225,8 @@ export interface ProductDraft {
   harvest: string
   description: string
   tags: string[]
+  /** Foto enviada pelo produtor (data URL redimensionada no navegador). */
+  image: string
 }
 
 export interface BasketDraft {
@@ -288,6 +280,7 @@ export const useProducerStore = defineStore('producer', () => {
     if (patch.price !== undefined) product.price = patch.price
     if (patch.stock !== undefined) product.stock = patch.stock
     if (patch.active !== undefined) product.active = patch.active
+    if (patch.image) product.image = patch.image
   }
   for (const product of customProducts.value) {
     if (!catalog.allProducts.some((entry) => entry.id === product.id)) {
@@ -389,6 +382,7 @@ export const useProducerStore = defineStore('producer', () => {
     if (patch.price !== undefined) product.price = patch.price
     if (patch.stock !== undefined) product.stock = patch.stock
     if (patch.active !== undefined) product.active = patch.active
+    if (patch.image) product.image = patch.image
   }
 
   function toggleProduct(id: string) {
@@ -425,7 +419,7 @@ export const useProducerStore = defineStore('producer', () => {
       stock: draft.stock,
       rating: 5,
       reviewCount: 0,
-      image: photo(categoryImage[draft.category] ?? 'veggies', 800),
+      image: draft.image,
       harvest: draft.harvest,
       description:
         draft.description ||
@@ -454,10 +448,15 @@ export const useProducerStore = defineStore('producer', () => {
       tags: draft.tags,
     })
     if (draft.name !== oldName) product.slug = slugify(draft.name) || product.slug
-    product.image = photo(categoryImage[draft.category] ?? 'veggies', 800)
+    product.image = draft.image
     patches.value = {
       ...patches.value,
-      [id]: { ...patches.value[id], price: draft.price, stock: draft.stock },
+      [id]: {
+        ...patches.value[id],
+        price: draft.price,
+        stock: draft.stock,
+        image: draft.image,
+      },
     }
     customProducts.value = customProducts.value.map((entry) =>
       entry.id === id ? { ...product } : entry,

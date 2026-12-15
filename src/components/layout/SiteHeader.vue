@@ -24,6 +24,7 @@ import { useCartStore } from '@/stores/cart'
 import { useNotificationsStore } from '@/stores/notifications'
 import type { AppNotification } from '@/stores/notifications'
 import { initials } from '@/services/format'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -209,6 +210,8 @@ onBeforeUnmount(() => {
             class="w-32 bg-transparent text-sm placeholder:text-gray-500 focus-visible:outline-none lg:w-44"
           />
         </form>
+
+        <ThemeToggle />
 
         <div class="relative" data-menu>
           <button
@@ -418,7 +421,7 @@ onBeforeUnmount(() => {
               active-class="bg-white"
               @click="mobileOpen = false"
             >
-              <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-brand-700">
+              <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white keep-white text-brand-700">
                 <font-awesome-icon :icon="link.icon" class="text-sm" />
               </span>
               <span class="min-w-0">
@@ -437,6 +440,11 @@ onBeforeUnmount(() => {
           >
             {{ link.label }}
           </RouterLink>
+
+          <div class="my-2 flex items-center justify-between gap-3 rounded-lg border border-gray-100 px-3 py-2">
+            <span class="text-sm font-medium text-gray-700">Aparência</span>
+            <ThemeToggle />
+          </div>
 
           <template v-if="auth.isLoggedIn">
             <div class="my-2 border-t border-gray-100" />

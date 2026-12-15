@@ -310,7 +310,7 @@ function reset() {
               @click="form.paused = !form.paused"
             >
               <span
-                class="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform"
+                class="absolute top-0.5 h-5 w-5 rounded-full bg-white keep-white transition-transform"
                 :class="form.paused ? 'translate-x-[22px]' : 'translate-x-0.5'"
               />
             </button>

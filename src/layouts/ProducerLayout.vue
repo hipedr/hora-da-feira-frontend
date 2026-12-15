@@ -15,6 +15,7 @@ import {
 import { useAuthStore } from '@/stores/auth'
 import { useProducerStore } from '@/stores/producer'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -53,14 +54,17 @@ function isActive(link: { to: string; exact?: boolean }) {
             {{ auth.user?.name }} · {{ producer?.city }}, {{ producer?.state }}
           </p>
         </div>
-        <RouterLink
-          v-if="producer"
-          :to="{ name: 'produtor', params: { slug: producer.slug } }"
-          class="inline-flex h-10 items-center gap-2 rounded-full border border-brand-200 bg-white px-4 text-sm font-semibold text-brand-800 hover:border-brand-400"
-        >
-          <font-awesome-icon :icon="faArrowUpRightFromSquare" />
-          Ver loja pública
-        </RouterLink>
+        <div class="flex items-center gap-2">
+          <RouterLink
+            v-if="producer"
+            :to="{ name: 'produtor', params: { slug: producer.slug } }"
+            class="inline-flex h-10 items-center gap-2 rounded-full border border-brand-200 bg-white px-4 text-sm font-semibold text-brand-800 hover:border-brand-400"
+          >
+            <font-awesome-icon :icon="faArrowUpRightFromSquare" />
+            Ver loja pública
+          </RouterLink>
+          <ThemeToggle />
+        </div>
       </div>
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[230px_1fr]">
