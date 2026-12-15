@@ -4,7 +4,10 @@
  * Uso:
  *   npm run dev                    # em outro terminal, em http://127.0.0.1:5173
  *   node scripts/screenshots.mjs   # todas as telas
- *   node scripts/screenshots.mjs 01-home 18-admin-painel
+ *   node scripts/screenshots.mjs 01-home 23-mobile-menu-produtor
+ *
+ * Cada item de `shots` pode definir `width`, `height`, `mobile` (viewport) e
+ * `click` (seletor clicado antes da captura), usado nas telas de menu mobile.
  *
  * Requer o Chrome instalado. Para apontar outro navegador Chromium, defina
  * CHROME_PATH. Nada disso entra no build: o script é só para documentação.
@@ -198,6 +201,44 @@ const shots = [
   { name: '20-admin-pedidos', path: '/admin/pedidos', session: admin },
   { name: '21-admin-financeiro', path: '/admin/financeiro', session: admin },
   { name: '22-admin-configuracoes', path: '/admin/configuracoes', session: admin },
+  // Menu mobile por perfil: viewport de celular e o drawer aberto.
+  {
+    name: '23-mobile-menu-produtor',
+    path: '/mercado',
+    session: producer,
+    width: 390,
+    height: 844,
+    mobile: true,
+    click: 'button[aria-controls="menu-mobile"]',
+  },
+  {
+    name: '24-mobile-menu-entregador',
+    path: '/mercado',
+    session: courier,
+    courier: courierProfile,
+    width: 390,
+    height: 844,
+    mobile: true,
+    click: 'button[aria-controls="menu-mobile"]',
+  },
+  {
+    name: '25-mobile-menu-admin',
+    path: '/mercado',
+    session: admin,
+    width: 390,
+    height: 844,
+    mobile: true,
+    click: 'button[aria-controls="menu-mobile"]',
+  },
+  {
+    name: '26-mobile-menu-comprador',
+    path: '/mercado',
+    session: buyer,
+    width: 390,
+    height: 844,
+    mobile: true,
+    click: 'button[aria-controls="menu-mobile"]',
+  },
 ]
 
 const storageKeys = {
@@ -352,14 +393,19 @@ async function waitImages() {
 
 await send('Page.enable')
 await send('Runtime.enable')
-await send('Emulation.setDeviceMetricsOverride', {
-  width: WIDTH,
-  height: HEIGHT,
-  deviceScaleFactor: 1,
-  mobile: false,
-  screenWidth: WIDTH,
-  screenHeight: HEIGHT,
-})
+
+async function setViewport(width, height, mobile) {
+  await send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile,
+    screenWidth: width,
+    screenHeight: height,
+  })
+}
+
+await setViewport(WIDTH, HEIGHT, false)
 
 await navigate(BASE)
 
@@ -378,10 +424,15 @@ for (const shot of selected) {
 
   try {
     await evaluate(`(() => { localStorage.clear(); ${seed} return true; })()`)
+    await setViewport(shot.width ?? WIDTH, shot.height ?? HEIGHT, shot.mobile ?? false)
     await navigate(`${BASE}${shot.path}`)
     await sleep(900)
     await waitImages()
     await sleep(/\/pedido\/|\/entregador\/entrega\//.test(shot.path) ? 2200 : 500)
+    if (shot.click) {
+      await evaluate(`(() => { document.querySelector(${JSON.stringify(shot.click)})?.click(); return true; })()`)
+      await sleep(600)
+    }
 
     const screenshot = await send('Page.captureScreenshot', {
       format: 'webp',

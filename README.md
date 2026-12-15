@@ -121,6 +121,19 @@ Visão geral, moderação, pedidos, financeiro e configurações:
   <img src="./docs/screenshots/22-admin-configuracoes.webp" alt="Configurações da plataforma" width="49%">
 </p>
 
+### Menu mobile por perfil
+
+O drawer muda conforme quem está logado: comprador mantém a navegação de compra;
+entregador ganha **Entregas**; produtor ganha **Loja** e **Vendas**; admin ganha
+**Dashboard**. Abaixo, o menu de cada perfil em 390×844.
+
+<p>
+  <img src="./docs/screenshots/23-mobile-menu-produtor.webp" alt="Menu mobile de produtor com Loja e Vendas" width="24%">
+  <img src="./docs/screenshots/24-mobile-menu-entregador.webp" alt="Menu mobile de entregador com Entregas" width="24%">
+  <img src="./docs/screenshots/25-mobile-menu-admin.webp" alt="Menu mobile de admin com Dashboard" width="24%">
+  <img src="./docs/screenshots/26-mobile-menu-comprador.webp" alt="Menu mobile de comprador com a navegação de compra" width="24%">
+</p>
+
 ---
 
 ## Como rodar
@@ -142,7 +155,12 @@ npm run screenshots -- 01-home 18-admin-painel   # apenas algumas
 ```
 
 O script usa o Chrome instalado (ou `CHROME_PATH`), abre as rotas, injeta dados
-de demonstração no `localStorage` e salva os arquivos em WebP.
+de demonstração no `localStorage` e salva os arquivos em WebP. As capturas de
+menu mobile usam viewport de 390×844 e abrem o drawer antes de fotografar.
+
+> **Sempre que a interface mudar, rode `npm run screenshots` e versione as
+> imagens junto com o código.** Elas são a documentação visual do projeto e
+> precisam refletir o estado atual da `main`.
 
 ### Abrir em outro dispositivo
 
@@ -410,7 +428,7 @@ src/
   stores/             auth, cart, catalog, orders, producer, courier, admin etc.
   styles/             tokens Tailwind v4 e utilitários
   types/              tipos de domínio
-docs/screenshots/     22 capturas de tela do protótipo (WebP)
+docs/screenshots/     26 capturas de tela do protótipo (WebP)
 scripts/screenshots.mjs  gera as capturas a partir do dev server
 public/photos/        fotos locais + CREDITS.md
 ```
@@ -428,7 +446,7 @@ public/photos/        fotos locais + CREDITS.md
   - admin: aprovações, bloqueios, pedidos, categorias, cestas, disputas,
     financeiro e configurações.
 - Sem erros de console nos fluxos testados.
-- As 22 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
+- As 26 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
   a uma, com dados de demonstração, em 1280×900.
 - Build de produção gera chunks por rota e mapa carregado sob demanda.
 
