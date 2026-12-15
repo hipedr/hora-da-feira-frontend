@@ -11,11 +11,17 @@ equipe administrativa têm áreas próprias, com fluxos de ponta a ponta.
 
 **Repositório:** [github.com/hipedr/hora-da-feira-frontend](https://github.com/hipedr/hora-da-feira-frontend)
 
+<p>
+  <img src="./docs/screenshots/01-home.webp" alt="Home do Hora da Feira com busca e destaque de produto" width="49%">
+  <img src="./docs/screenshots/02-mercado.webp" alt="Mercado com filtros de categoria, orgânicos e ordenação" width="49%">
+</p>
+
 ---
 
 ## Sumário
 
 - [Stack](#stack)
+- [Telas](#telas)
 - [Como rodar](#como-roda)
 - [Contas de demonstração](#contas-de-demonstração)
 - [Planejamento](#planejamento)
@@ -54,6 +60,69 @@ Acessibilidade: estados nunca dependem só da cor; todo badge leva texto e/ou
 
 ---
 
+## Telas
+
+Capturas reais do protótipo em **1280×900**, com dados de demonstração, salvas em
+[`docs/screenshots`](./docs/screenshots). Todas foram geradas pelo próprio
+projeto com `npm run screenshots` — veja [Como rodar](#como-roda).
+
+### Comprador
+
+Home, mercado, produto, produtor, cestas e carrinho:
+
+<p>
+  <img src="./docs/screenshots/01-home.webp" alt="Home: hero, busca, categorias e destaques" width="49%">
+  <img src="./docs/screenshots/02-mercado.webp" alt="Mercado: grade de produtos com filtros laterais" width="49%">
+  <img src="./docs/screenshots/03-produto.webp" alt="Página de produto com produtor, preço e estoque" width="49%">
+  <img src="./docs/screenshots/04-produtor-publico.webp" alt="Perfil público do produtor Sítio Boa Terra" width="49%">
+  <img src="./docs/screenshots/05-cestas.webp" alt="Cestas semanais com planos de assinatura" width="49%">
+  <img src="./docs/screenshots/06-carrinho.webp" alt="Carrinho agrupado por produtor com resumo de valores" width="49%">
+</p>
+
+Checkout com Pix ou cartão, confirmação, acompanhamento com mapa e conta:
+
+<p>
+  <img src="./docs/screenshots/07-checkout.webp" alt="Checkout em três passos com resumo do pedido" width="49%">
+  <img src="./docs/screenshots/08-acompanhamento.webp" alt="Acompanhamento do pedido com mapa e timeline" width="49%">
+  <img src="./docs/screenshots/09-conta.webp" alt="Minha conta com pedidos, endereços e favoritos" width="49%">
+</p>
+
+### Produtor
+
+Painel, pedidos, catálogo, agenda, ganhos e perfil da fazenda:
+
+<p>
+  <img src="./docs/screenshots/10-produtor-painel.webp" alt="Painel do produtor com pedidos do dia e indicadores" width="49%">
+  <img src="./docs/screenshots/11-produtor-pedidos.webp" alt="Fila de pedidos do produtor com status" width="49%">
+  <img src="./docs/screenshots/12-produtor-produtos.webp" alt="Meus produtos com edição de preço e estoque" width="49%">
+  <img src="./docs/screenshots/13-produtor-agenda.webp" alt="Agenda de entregas, colheita e capacidade" width="49%">
+  <img src="./docs/screenshots/14-produtor-ganhos.webp" alt="Ganhos com extrato, taxas e repasses" width="49%">
+</p>
+
+### Entregador
+
+Cadastro público, painel de corridas, corrida em andamento e ganhos:
+
+<p>
+  <img src="./docs/screenshots/15-entregador-painel.webp" alt="Painel do entregador com corrida ativa e disponíveis" width="49%">
+  <img src="./docs/screenshots/16-entregador-corrida.webp" alt="Corrida com rota no mapa, código de entrega e repasse" width="49%">
+  <img src="./docs/screenshots/17-entregador-ganhos.webp" alt="Ganhos do entregador por período" width="49%">
+</p>
+
+### Admin
+
+Visão geral, moderação, pedidos, financeiro e configurações:
+
+<p>
+  <img src="./docs/screenshots/18-admin-painel.webp" alt="Central de operações com GMV, pedidos e gráfico de 7 dias" width="49%">
+  <img src="./docs/screenshots/19-admin-produtores.webp" alt="Fila de aprovação de produtores" width="49%">
+  <img src="./docs/screenshots/20-admin-pedidos.webp" alt="Pedidos da plataforma com filtros por status" width="49%">
+  <img src="./docs/screenshots/21-admin-financeiro.webp" alt="Financeiro com comissões, repasses e disputas" width="49%">
+  <img src="./docs/screenshots/22-admin-configuracoes.webp" alt="Configurações da plataforma" width="49%">
+</p>
+
+---
+
 ## Como rodar
 
 ```bash
@@ -63,6 +132,17 @@ npm run typecheck  # vue-tsc --noEmit
 npm run build      # typecheck + build de produção
 npm run preview    # serve o build
 ```
+
+Para regerar as capturas de [`docs/screenshots`](./docs/screenshots), com o
+servidor de dev no ar:
+
+```bash
+npm run screenshots                       # todas as telas
+npm run screenshots -- 01-home 18-admin-painel   # apenas algumas
+```
+
+O script usa o Chrome instalado (ou `CHROME_PATH`), abre as rotas, injeta dados
+de demonstração no `localStorage` e salva os arquivos em WebP.
 
 Requisitos: **Node 20+**.
 
@@ -307,6 +387,8 @@ src/
   stores/             auth, cart, catalog, orders, producer, courier, admin etc.
   styles/             tokens Tailwind v4 e utilitários
   types/              tipos de domínio
+docs/screenshots/     22 capturas de tela do protótipo (WebP)
+scripts/screenshots.mjs  gera as capturas a partir do dev server
 public/photos/        fotos locais + CREDITS.md
 ```
 
@@ -323,6 +405,8 @@ public/photos/        fotos locais + CREDITS.md
   - admin: aprovações, bloqueios, pedidos, categorias, cestas, disputas,
     financeiro e configurações.
 - Sem erros de console nos fluxos testados.
+- As 22 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
+  a uma, com dados de demonstração, em 1280×900.
 - Build de produção gera chunks por rota e mapa carregado sob demanda.
 
 ---
