@@ -17,6 +17,7 @@ import {
   statusLabels,
 } from '@/services/orders'
 import { useNotificationsStore } from './notifications'
+import { useInsightsStore } from './insights'
 
 const STORAGE_KEY = 'hdf.orders.v1'
 
@@ -53,6 +54,7 @@ function load(): Order[] {
 
 export const useOrdersStore = defineStore('orders', () => {
   const notifications = useNotificationsStore()
+  const insights = useInsightsStore()
   const orders = ref<Order[]>(load())
 
   watch(
@@ -112,6 +114,7 @@ export const useOrdersStore = defineStore('orders', () => {
       events: [{ status: 'confirmed', at: now }],
     }
     orders.value = [order, ...orders.value]
+    insights.recordOrder(order)
     notifications.add({
       title: 'Pedido confirmado',
       body: `Pedido #${id} registrado · ${brl(order.total)}. Acompanhe cada etapa.`,

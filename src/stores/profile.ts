@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import type { Address } from '@/types'
+import { useInsightsStore } from './insights'
 
 const STORAGE_KEY = 'hdf.profile.v1'
 
@@ -33,6 +34,7 @@ function load(): StoredProfile {
 export type AddressDraft = Omit<Address, 'id' | 'isDefault'> & { isDefault?: boolean }
 
 export const useProfileStore = defineStore('profile', () => {
+  const insights = useInsightsStore()
   const stored = load()
   const addresses = ref<Address[]>(stored.addresses)
   const favorites = ref<string[]>(stored.favorites)
@@ -45,6 +47,7 @@ export const useProfileStore = defineStore('profile', () => {
           STORAGE_KEY,
           JSON.stringify({ addresses: addresses.value, favorites: favorites.value }),
         )
+        insights.syncAddresses(addresses.value)
       } catch {
         /* storage cheio ou bloqueado */
       }
@@ -95,9 +98,12 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   function toggleFavorite(productId: string) {
-    favorites.value = favorites.value.includes(productId)
+    const removing = favorites.value.includes(productId)
+    favorites.value = removing
       ? favorites.value.filter((id) => id !== productId)
       : [...favorites.value, productId]
+    if (removing) insights.unsetFavorite(productId)
+    else insights.setFavorite(productId)
   }
 
   const isFavorite = (productId: string) => favorites.value.includes(productId)

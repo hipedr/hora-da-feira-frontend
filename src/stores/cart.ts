@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import type { CartLine } from '@/types'
 import { useCatalogStore } from './catalog'
+import { useInsightsStore } from './insights'
 
 const STORAGE_KEY = 'hdf.cart.v1'
 
@@ -22,6 +23,7 @@ function load(): CartLine[] {
 
 export const useCartStore = defineStore('cart', () => {
   const catalog = useCatalogStore()
+  const insights = useInsightsStore()
   const lines = ref<CartLine[]>(load())
 
   watch(
@@ -65,9 +67,11 @@ export const useCartStore = defineStore('cart', () => {
     const existing = lines.value.find((line) => line.productId === productId)
     if (existing) {
       existing.qty += qty
-      return
+    } else {
+      lines.value.push({ productId, qty })
     }
-    lines.value.push({ productId, qty })
+    const product = catalog.productById(productId)
+    if (product) insights.trackCart(product)
   }
 
   function setQty(productId: string, qty: number) {

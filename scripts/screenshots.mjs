@@ -7,8 +7,9 @@
  *   node scripts/screenshots.mjs 01-home 23-mobile-menu-produtor
  *
  * Cada item de `shots` pode definir `width`, `height`, `mobile` (viewport),
- * `click` (seletor clicado antes da captura) e `init` (script executado depois
- * do seed do localStorage, útil para abrir a tela no modo escuro).
+ * `click` (seletor clicado antes da captura), `scrollTo` (seletor que a página
+ * rola até antes da captura) e `init` (script executado depois do seed do
+ * localStorage, útil para abrir a tela no modo escuro).
  *
  * Requer o Chrome instalado. Para apontar outro navegador Chromium, defina
  * CHROME_PATH. Nada disso entra no build: o script é só para documentação.
@@ -312,6 +313,27 @@ const shots = [
     orders: [dispatchedOrder, deliveredOrder],
     profile,
   },
+  // Descobertas agrupadas por produtor, com vitrines arrastáveis.
+  {
+    name: '36-mercado-descobertas',
+    path: '/mercado',
+    session: buyer,
+    orders: [dispatchedOrder, deliveredOrder],
+    profile,
+    scrollTo: '#descobertas-mercado',
+  },
+  {
+    name: '37-mobile-mercado-descobertas',
+    path: '/mercado',
+    session: buyer,
+    orders: [dispatchedOrder, deliveredOrder],
+    profile,
+    width: 390,
+    height: 844,
+    mobile: true,
+    scrollTo: 'article[aria-labelledby^="produtor-"]',
+    scrollOffset: 16,
+  },
 ]
 
 const storageKeys = {
@@ -507,6 +529,15 @@ for (const shot of selected) {
     if (shot.click) {
       await evaluate(`(() => { document.querySelector(${JSON.stringify(shot.click)})?.click(); return true; })()`)
       await sleep(600)
+    }
+    if (shot.scrollTo) {
+      const offset = shot.scrollOffset ?? 84
+      await evaluate(`(() => {
+        const element = document.querySelector(${JSON.stringify(shot.scrollTo)});
+        if (element) window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - ${offset});
+        return true;
+      })()`)
+      await sleep(500)
     }
 
     const screenshot = await send('Page.captureScreenshot', {

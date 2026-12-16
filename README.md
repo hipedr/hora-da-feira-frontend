@@ -5,12 +5,13 @@ encontra produtos frescos, cestas semanais e produtores da região, monta o
 carrinho e finaliza com Pix ou cartão simulados. Produtores, entregadores e a
 equipe administrativa têm áreas próprias, com fluxos de ponta a ponta.
 
-> **Status:** fases F1, F2 e F3 concluídas, mais as seis evoluções desta rodada:
+> **Status:** fases F1, F2 e F3 concluídas, mais as evoluções desta rodada:
 > autopreenchimento fictício, tema escuro, Mercado com localização e produtores,
-> foto real de produto, publicação imediata no catálogo e busca sem resultados com
-> recomendações. São 44 rotas navegáveis, 43 delas previstas no sitemap original,
-> mais o detalhe de pedido do admin. O projeto é **somente frontend**: não há
-> backend, API real, cobrança ou envio de e-mail.
+> foto real de produto, publicação imediata no catálogo, busca sem resultados com
+> recomendações, vitrines de descobertas por produtor e recomendações calculadas
+> em **SQLite no navegador**. São 44 rotas navegáveis, 43 delas previstas no
+> sitemap original, mais o detalhe de pedido do admin. O projeto é **somente
+> frontend**: não há backend, API real, cobrança ou envio de e-mail.
 
 **Repositório:** [github.com/hipedr/hora-da-feira-frontend](https://github.com/hipedr/hora-da-feira-frontend)
 
@@ -45,6 +46,7 @@ equipe administrativa têm áreas próprias, com fluxos de ponta a ponta.
 - **Tailwind CSS v4** com tokens próprios em CSS (`@theme`)
 - **Font Awesome 7** (ícones via componentes)
 - **Leaflet 1.9** com basemap **Esri Light Gray** e camada de referência
+- **sql.js** (SQLite compilado para WebAssembly) para histórico e recomendações
 - **qrcode** para o Pix simulado
 - Fotos reais em `public/photos`, servidas localmente para funcionar offline
 
@@ -77,6 +79,8 @@ projeto com `npm run screenshots` — veja [Como rodar](#como-roda).
   <img src="./docs/screenshots/29-cadastro-dados-ficticios.webp" alt="Cadastro com nome, e-mail e senha fictícios" width="49%">
   <img src="./docs/screenshots/30-mercado-busca-vazia.webp" alt="Busca sem resultados com produtos recomendados" width="49%">
   <img src="./docs/screenshots/31-mercado-produto-criado.webp" alt="Produto recém-criado aparecendo na busca do Mercado" width="49%">
+  <img src="./docs/screenshots/36-mercado-descobertas.webp" alt="Descobertas do mercado em vitrines arrastáveis por produtor" width="49%">
+  <img src="./docs/screenshots/37-mobile-mercado-descobertas.webp" alt="Descobertas por produtor no mobile, com uma vitrine por linha" width="49%">
   <img src="./docs/screenshots/35-mercado-compras-recentes.webp" alt="Mercado com compras recentes do comprador" width="49%">
   <img src="./docs/screenshots/32-home-modo-escuro.webp" alt="Home no modo escuro" width="49%">
   <img src="./docs/screenshots/33-mercado-modo-escuro.webp" alt="Mercado no modo escuro" width="49%">
@@ -256,8 +260,14 @@ cesta; veja [O que ficou fora](#o-que-ficou-fora).
 - Home com hero, categorias, destaques, cestas, produtores e “como funciona”.
 - Mercado com busca, filtros por categoria/orgânico/preço e ordenação.
 - Localização de entrega com bairro salvo e opção “usar minha localização”.
-- Mercado com produtores próximos, compras recentes e recomendações baseadas em
-  pedidos e favoritos.
+- Descobertas do mercado separadas por produtor: cada vitrine mostra de 1 a 3
+  produtos na horizontal conforme a tela e até 2 linhas por produtor. Dá para
+  arrastar a vitrine (ou usar as setas) para revelar o restante, clicar no card
+  para abrir a loja e descer para ver mais produtores e seus produtos.
+- Mercado com produtores próximos, compras recentes e recomendações calculadas
+  por afinidade de categoria/produtor, compras recentes e popularidade.
+- Histórico do usuário (pedidos, favoritos, endereços, buscas e visualizações)
+  salvo em SQLite no navegador e usado como sinal das recomendações.
 - Busca sem correspondências mostra “nenhum resultado” e, logo abaixo, produtos
   recomendados — sem beco sem saída.
 - Checkout com botão de dados fictícios para contato, endereço e cartão.
@@ -414,10 +424,14 @@ app — preço, estoque, status, produtos e cestas criados e dados do perfil.
 
 ## Dados e persistência
 
-Não há banco de dados. Cada navegador guarda seu próprio estado:
+Não há backend. Cada navegador guarda seu próprio estado, e o histórico usado
+nas recomendações fica em um banco **SQLite real** rodando no navegador via
+WebAssembly (`sql.js`). O banco é exportado como snapshot binário e salvo em
+base64 no `localStorage`:
 
 | Chave | Conteúdo |
 | ----- | -------- |
+| `hdf.sqlite.v1` | Snapshot do SQLite: usuários, endereços, favoritos, pedidos, itens, buscas e eventos |
 | `hdf.session.v1` | Sessão do usuário logado |
 | `hdf.cart.v1` | Carrinho |
 | `hdf.orders.v1` | Pedidos criados no checkout |
@@ -430,8 +444,17 @@ Não há banco de dados. Cada navegador guarda seu próprio estado:
 | `hdf.theme.v1` | Preferência de tema (`light` ou `dark`) |
 | `hdf.location.v1` | Bairro de entrega e localização do dispositivo |
 
+O banco tem as tabelas `users`, `addresses`, `favorites`, `orders`,
+`order_items`, `searches` e `events` (visualizações e adições ao carrinho). Na
+primeira carga, os dados já existentes no `localStorage` são importados; depois
+disso, checkout, favoritos, endereços, buscas e visitas de produto alimentam o
+SQLite. As recomendações consultam esse histórico por SQL — afinidade de
+categoria e de produtor, compras recentes e popularidade global — e combinam o
+resultado com nota e número de avaliações. Se o WebAssembly ainda não estiver
+pronto, o Mercado usa uma heurística equivalente em JavaScript.
+
 Para voltar ao estado inicial da demonstração, limpe o `localStorage` do site e
-recarregue a página.
+recarregue a página — isso também apaga o snapshot do SQLite.
 
 Dados mockados: **12 produtores**, **60 produtos**, **6 cestas**, categorias e
 **40 fotos** locais. O produtor demo é o **Sítio Boa Terra** (`f01`, Marina
@@ -447,7 +470,8 @@ src/
   assets/brand/       logo, símbolo e favicon em SVG
   components/
     layout/           SiteHeader, SiteFooter, PublicLayout
-    marketplace/      ProductCard, ProducerCard
+    marketplace/      ProductCard, ProducerCard, ProducerShelf,
+                      DiscoveryProductCard
     orders/           OrderTimeline
     tracking/         DeliveryMap
     ui/               BaseButton, BaseBadge, StarRating
@@ -456,12 +480,13 @@ src/
   pages/              comprador, produtor/, courier/ e admin/
   router/             rotas, títulos e guards por perfil
   services/           BRL, CEP, distância, status de pedido, ícones,
-                      dados fictícios e compressão de foto
+                      dados fictícios, compressão de foto, SQLite
+                      (sql.js) e ranking de recomendações
   stores/             auth, cart, catalog, orders, producer, courier, admin,
-                      theme, location etc.
+                      theme, location, insights (SQLite) etc.
   styles/             tokens Tailwind v4 e utilitários
   types/              tipos de domínio
-docs/screenshots/     35 capturas de tela do protótipo (WebP)
+docs/screenshots/     37 capturas de tela do protótipo (WebP)
 scripts/screenshots.mjs  gera as capturas a partir do dev server
 public/photos/        fotos locais + CREDITS.md
 ```
@@ -477,13 +502,17 @@ public/photos/        fotos locais + CREDITS.md
   - tema escuro em home, mercado, painel do produtor e drawer mobile;
   - criação de produto com upload de foto, publicação no Mercado e busca;
   - busca sem resultados com recomendações;
+  - descobertas por produtor: vitrines arrastáveis, 1–3 colunas e 1–2 linhas,
+    clique no card abrindo a loja e rolagem vertical entre produtores;
+  - SQLite no navegador: importação do histórico, buscas e visualizações
+    registradas e recomendações lidas do banco;
   - painel do produtor: pedidos, estoque, produtos, cestas, agenda, ganhos e
     perfil;
   - entregador: cadastro, aceite de corrida, coleta, entrega, ganhos e perfil;
   - admin: aprovações, bloqueios, pedidos, categorias, cestas, disputas,
     financeiro e configurações.
 - Sem erros de console nos fluxos testados.
-- As 35 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
+- As 37 capturas em [`docs/screenshots`](./docs/screenshots) foram conferidas uma
   a uma, com dados de demonstração, em 1280×900 (desktop) e 390×844 (mobile).
 - Build de produção gera chunks por rota e mapa carregado sob demanda.
 

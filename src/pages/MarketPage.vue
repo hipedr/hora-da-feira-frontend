@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   faArrowRight,
   faClockRotateLeft,
+  faDatabase,
   faLeaf,
   faLocationCrosshairs,
   faLocationDot,
@@ -13,19 +14,29 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import type { ProductWithProducer } from '@/types'
 import { useAuthStore } from '@/stores/auth'
+import { useCartStore } from '@/stores/cart'
 import { useCatalogStore } from '@/stores/catalog'
+import { useInsightsStore } from '@/stores/insights'
 import { useLocationStore } from '@/stores/location'
 import { useOrdersStore } from '@/stores/orders'
 import { useProfileStore } from '@/stores/profile'
 import { brl } from '@/services/format'
 import { categoryIcon } from '@/services/icons'
+import {
+  rankProducts,
+  topCategoryAffinity,
+  type RecommendationSignals,
+} from '@/services/recommendations'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import ProductCard from '@/components/marketplace/ProductCard.vue'
 import ProducerCard from '@/components/marketplace/ProducerCard.vue'
+import ProducerShelf from '@/components/marketplace/ProducerShelf.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
+const cart = useCartStore()
 const catalog = useCatalogStore()
+const insights = useInsightsStore()
 const location = useLocationStore()
 const orders = useOrdersStore()
 const profile = useProfileStore()
@@ -102,7 +113,20 @@ const hasSearch = computed(() => Boolean(search.value.trim()))
 const searchTerm = computed(() => search.value.trim())
 const maxPriceLabel = computed(() => brl(maxPrice.value))
 
+const recommendationSignals = computed<RecommendationSignals>(() => ({
+  ...insights.signals,
+  favoriteIds: profile.favorites,
+  cartIds: cart.lines.map((line) => line.productId),
+}))
+
 const recentProducts = computed<ProductWithProducer[]>(() => {
+  if (insights.ready) {
+    return insights.recentProductIds
+      .map((id) => catalog.allWithProducer.find((product) => product.id === id))
+      .filter((product): product is ProductWithProducer => Boolean(product))
+      .slice(0, 4)
+  }
+
   const seen = new Set<string>()
   const result: ProductWithProducer[] = []
   for (const order of orders.sorted.slice(0, 5)) {
@@ -117,42 +141,87 @@ const recentProducts = computed<ProductWithProducer[]>(() => {
   return result
 })
 
-const affinityCategories = computed(() => {
-  const categories = new Set<string>()
-  for (const order of orders.sorted.slice(0, 3)) {
-    for (const item of order.items) {
-      const product = catalog.productById(item.productId)
-      if (product) categories.add(product.category)
-    }
-  }
-  for (const id of profile.favorites) {
-    const product = catalog.productById(id)
-    if (product) categories.add(product.category)
-  }
-  return categories
-})
-
 const recommendedProducts = computed(() => {
   const recentIds = new Set(recentProducts.value.map((product) => product.id))
-  const pool = catalog.allWithProducer.filter(
-    (product) => product.stock > 0 && !recentIds.has(product.id),
-  )
-  const preferred = affinityCategories.value.size
-    ? pool.filter((product) => affinityCategories.value.has(product.category))
-    : []
-  const source = preferred.length ? preferred : pool
-  if (!source.length) return catalog.featuredProducts.slice(0, 4)
-  return [...source]
-    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
-    .slice(0, 4)
+  const pool = catalog.allWithProducer.filter((product) => !profile.isFavorite(product.id))
+  return rankProducts(pool, recommendationSignals.value, { exclude: recentIds, limit: 4 })
 })
 
 const otherRecommendations = computed(() => {
   const shown = new Set(filtered.value.map((product) => product.id))
-  return catalog.allWithProducer
-    .filter((product) => !shown.has(product.id) && product.stock > 0)
-    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
-    .slice(0, 4)
+  const pool = catalog.allWithProducer.filter((product) => !profile.isFavorite(product.id))
+  return rankProducts(pool, recommendationSignals.value, { exclude: shown, limit: 4 })
+})
+
+/**
+ * Agrupa os resultados por produtor. Cada vitrine mostra de 1 a 3 produtos na
+ * horizontal (pelo breakpoint) e até 2 linhas; o restante fica no arrasto.
+ */
+const producerGroups = computed(() => {
+  const groups = new Map<string, ProductWithProducer[]>()
+  const firstIndex = new Map<string, number>()
+
+  filtered.value.forEach((product, index) => {
+    if (!groups.has(product.producerId)) {
+      groups.set(product.producerId, [])
+      firstIndex.set(product.producerId, index)
+    }
+    groups.get(product.producerId)!.push(product)
+  })
+
+  const affinity = new Map(insights.producerAffinity.map((row) => [row.producerId, row.score]))
+  const list = [...groups.values()].map((products) => {
+    const producer = products[0]!.producer
+    return {
+      producer,
+      products: products.slice(0, 9),
+      affinity: affinity.get(producer.id) ?? 0,
+      firstIndex: firstIndex.get(producer.id) ?? 0,
+    }
+  })
+
+  if (sort.value === 'relevance') {
+    list.sort(
+      (a, b) =>
+        b.affinity - a.affinity ||
+        a.producer.distanceKm - b.producer.distanceKm ||
+        b.producer.rating - a.producer.rating,
+    )
+  } else {
+    list.sort((a, b) => a.firstIndex - b.firstIndex)
+  }
+
+  return list
+})
+
+const topAffinity = computed(() => topCategoryAffinity(recommendationSignals.value))
+const topAffinityName = computed(() =>
+  topAffinity.value ? catalog.categoryName(topAffinity.value.category) : '',
+)
+
+const recommendationBasis = computed(() => {
+  if (!insights.ready) {
+    return 'Recomendações por avaliação e popularidade na feira.'
+  }
+  const parts: string[] = []
+  if (insights.stats.orders) {
+    parts.push(`${insights.stats.orders} ${insights.stats.orders === 1 ? 'pedido' : 'pedidos'}`)
+  }
+  if (insights.stats.favorites) {
+    parts.push(
+      `${insights.stats.favorites} ${insights.stats.favorites === 1 ? 'favorito' : 'favoritos'}`,
+    )
+  }
+  if (insights.stats.searches) {
+    parts.push(`${insights.stats.searches} ${insights.stats.searches === 1 ? 'busca' : 'buscas'}`)
+  }
+  if (!parts.length) {
+    return 'Seu histórico local ainda está vazio: começamos pelas melhores avaliações.'
+  }
+  const reason = topAffinityName.value
+    ? ` A categoria que mais aparece é ${topAffinityName.value}.`
+    : ''
+  return `Calculado com ${parts.join(' · ')} salvos no SQLite deste aparelho.${reason}`
 })
 
 const nearbyProducers = computed(() =>
@@ -160,6 +229,22 @@ const nearbyProducers = computed(() =>
     .sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating)
     .slice(0, 4),
 )
+
+let searchTimer: number | undefined
+
+watch(
+  () => [search.value, filtered.value.length] as const,
+  ([term, count]) => {
+    if (searchTimer !== undefined) window.clearTimeout(searchTimer)
+    const value = term.trim()
+    if (value.length < 2) return
+    searchTimer = window.setTimeout(() => insights.trackSearch(value, count), 900)
+  },
+)
+
+onBeforeUnmount(() => {
+  if (searchTimer !== undefined) window.clearTimeout(searchTimer)
+})
 
 const locationMessage = computed(() => {
   if (location.error) return location.error
@@ -413,10 +498,41 @@ async function useCurrentLocation() {
           </div>
         </aside>
 
-        <!-- Resultados -->
+        <!-- Resultados: uma vitrine por produtor -->
         <div>
-          <div v-if="filtered.length" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <ProductCard v-for="product in filtered" :key="product.id" :product="product" />
+          <div v-if="filtered.length">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2
+                  id="descobertas-mercado"
+                  class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl"
+                >
+                  {{ hasFilters ? 'Resultados por produtor' : 'Descobertas do mercado' }}
+                </h2>
+                <p class="mt-1 max-w-xl text-sm text-gray-600">
+                  {{ filtered.length }}
+                  {{ filtered.length === 1 ? 'produto' : 'produtos' }} de
+                  {{ producerGroups.length }}
+                  {{ producerGroups.length === 1 ? 'produtor' : 'produtores' }}. Arraste cada
+                  vitrine para o lado e desça para conhecer mais produtores.
+                </p>
+              </div>
+              <p
+                class="inline-flex items-start gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-[11px] text-gray-600"
+              >
+                <font-awesome-icon :icon="faDatabase" class="mt-0.5 text-brand-600" />
+                <span>{{ recommendationBasis }}</span>
+              </p>
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <ProducerShelf
+                v-for="group in producerGroups"
+                :key="group.producer.id"
+                :producer="group.producer"
+                :products="group.products"
+              />
+            </div>
           </div>
 
           <template v-else>
@@ -456,7 +572,7 @@ async function useCurrentLocation() {
                     Produtos recomendados
                   </h3>
                   <p class="mt-0.5 text-xs text-gray-500">
-                    Uma seleção do que está fresco e bem avaliado esta semana.
+                    {{ recommendationBasis }}
                   </p>
                 </div>
                 <RouterLink
@@ -511,7 +627,7 @@ async function useCurrentLocation() {
               Outras recomendações
             </h2>
             <p class="mt-1 text-sm text-gray-600">
-              Baseadas nas suas compras, favoritos e nas avaliações da feira.
+              {{ recommendationBasis }}
             </p>
           </div>
           <RouterLink

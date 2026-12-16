@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   faCalendarCheck,
@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCartStore } from '@/stores/cart'
 import { useProfileStore } from '@/stores/profile'
+import { useInsightsStore } from '@/stores/insights'
 import { brl } from '@/services/format'
 import { categoryIcon } from '@/services/icons'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
@@ -33,11 +34,20 @@ const auth = useAuthStore()
 const catalog = useCatalogStore()
 const cart = useCartStore()
 const profile = useProfileStore()
+const insights = useInsightsStore()
 
 const product = computed(() => catalog.productBySlug(String(route.params.slug)))
 const producer = computed(() => (product.value ? catalog.producerById(product.value.producerId) : undefined))
 const related = computed(() => (product.value ? catalog.relatedProducts(product.value).map(catalog.withProducer) : []))
 const saved = computed(() => (product.value ? profile.isFavorite(product.value.id) : false))
+
+watch(
+  () => product.value?.id,
+  () => {
+    if (product.value) insights.trackView(product.value)
+  },
+  { immediate: true },
+)
 
 function toggleFavorite() {
   if (!product.value) return

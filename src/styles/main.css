@@ -85,6 +85,39 @@
   }
 }
 
+/* Vitrine horizontal por produtor: arraste com o mouse ou use as setas. */
+.shelf-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5d1 transparent;
+  overscroll-behavior-x: contain;
+}
+
+.shelf-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.shelf-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: #cbd5d1;
+}
+
+.shelf-scroll::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.shelf-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.dark .shelf-scroll {
+  scrollbar-color: #334d43 transparent;
+}
+
+.dark .shelf-scroll::-webkit-scrollbar-thumb {
+  background-color: #334d43;
+}
+
 /* ------------------------------------------------------------------ tema escuro
    Os utilitários do Tailwind v4 apontam para as mesmas variáveis de tema.
    Em vez de repetir `dark:` em centenas de classes, o tema escuro redefine
