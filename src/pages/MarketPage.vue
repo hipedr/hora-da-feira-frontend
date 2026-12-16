@@ -31,6 +31,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import ProductCard from '@/components/marketplace/ProductCard.vue'
 import ProducerCard from '@/components/marketplace/ProducerCard.vue'
 import ProducerShelf from '@/components/marketplace/ProducerShelf.vue'
+import RecentPurchaseCard from '@/components/marketplace/RecentPurchaseCard.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -49,7 +50,8 @@ const organicOnly = ref(false)
 const maxPrice = ref(50)
 const maxDistance = ref(100)
 const sort = ref<'relevance' | 'price-asc' | 'price-desc' | 'rating'>('relevance')
-const filtersOpen = ref(false)
+// No desktop os filtros começam abertos; no mobile, recolhidos.
+const filtersOpen = ref(window.matchMedia('(min-width: 1024px)').matches)
 
 watch(
   () => route.query,
@@ -107,6 +109,15 @@ const hasFilters = computed(
     organicOnly.value ||
     maxPrice.value < 50 ||
     maxDistance.value < 100,
+)
+
+const activeFilterCount = computed(
+  () =>
+    selectedCategories.value.length +
+    (organicOnly.value ? 1 : 0) +
+    (maxPrice.value < 50 ? 1 : 0) +
+    (maxDistance.value < 100 ? 1 : 0) +
+    (search.value.trim() ? 1 : 0),
 )
 
 const hasSearch = computed(() => Boolean(search.value.trim()))
@@ -290,13 +301,20 @@ async function useCurrentLocation() {
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 lg:hidden"
+            class="inline-flex h-10 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:border-brand-300 hover:text-brand-800"
             :aria-expanded="filtersOpen"
             aria-controls="filtros-mercado"
             @click="filtersOpen = !filtersOpen"
           >
             <font-awesome-icon :icon="filtersOpen ? faXmark : faSliders" />
-            Filtros
+            {{ filtersOpen ? 'Ocultar filtros' : 'Filtros' }}
+            <span
+              v-if="activeFilterCount"
+              class="grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white"
+              :aria-label="`${activeFilterCount} ${activeFilterCount === 1 ? 'filtro ativo' : 'filtros ativos'}`"
+            >
+              {{ activeFilterCount }}
+            </span>
           </button>
           <label class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2 text-sm">
             <span class="sr-only sm:not-sr-only sm:text-gray-500">Ordenar por</span>
@@ -359,14 +377,17 @@ async function useCurrentLocation() {
       </div>
 
       <!-- Compras recentes -->
-      <section v-if="auth.isLoggedIn" class="mt-8" aria-labelledby="compras-recentes">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="compras-recentes" class="flex items-center gap-2 text-lg font-bold text-gray-900">
+      <section v-if="auth.isLoggedIn" class="mt-5" aria-labelledby="compras-recentes">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h2
+              id="compras-recentes"
+              class="flex items-center gap-1.5 text-sm font-bold text-gray-900"
+            >
               <font-awesome-icon :icon="faClockRotateLeft" class="text-brand-600" />
               Compras recentes
             </h2>
-            <p class="mt-0.5 text-xs text-gray-500">
+            <p class="text-xs text-gray-500">
               {{
                 recentProducts.length
                   ? 'Repita um item do seu último pedido em um clique.'
@@ -376,38 +397,45 @@ async function useCurrentLocation() {
           </div>
           <RouterLink
             to="/conta"
-            class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-900"
           >
             Ver meus pedidos
-            <font-awesome-icon :icon="faArrowRight" class="text-xs" />
+            <font-awesome-icon :icon="faArrowRight" class="text-[10px]" />
           </RouterLink>
         </div>
 
-        <div v-if="recentProducts.length" class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <ProductCard v-for="product in recentProducts" :key="product.id" :product="product" />
+        <div v-if="recentProducts.length" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <RecentPurchaseCard
+            v-for="product in recentProducts"
+            :key="product.id"
+            :product="product"
+          />
         </div>
         <RouterLink
           v-else
           to="/cestas"
-          class="mt-4 flex items-center justify-between gap-4 rounded-card border border-dashed border-gray-200 bg-white p-4 transition hover:border-brand-300"
+          class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-dashed border-gray-200 bg-white p-3 transition hover:border-brand-300"
         >
-          <span class="flex items-center gap-3">
-            <span class="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-brand-700">
+          <span class="flex items-center gap-2.5">
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-50 text-sm text-brand-700">
               <font-awesome-icon :icon="faLeaf" />
             </span>
             <span>
-              <span class="block text-sm font-semibold text-gray-900">Comece por uma cesta pronta</span>
-              <span class="block text-xs text-gray-500">O melhor da colheita da semana, sem escolher item por item.</span>
+              <span class="block text-xs font-semibold text-gray-900">Comece por uma cesta pronta</span>
+              <span class="block text-[11px] text-gray-500">O melhor da colheita da semana, sem escolher item por item.</span>
             </span>
           </span>
-          <font-awesome-icon :icon="faArrowRight" class="text-brand-600" />
+          <font-awesome-icon :icon="faArrowRight" class="text-sm text-brand-600" />
         </RouterLink>
       </section>
 
-      <div class="mt-8 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div
+        class="mt-8 grid gap-6"
+        :class="filtersOpen ? 'lg:grid-cols-[260px_1fr]' : 'lg:grid-cols-1'"
+      >
         <!-- Filtros -->
-        <aside id="filtros-mercado" :class="filtersOpen ? 'block' : 'hidden lg:block'">
-          <div class="lg:sticky lg:top-24">
+        <aside id="filtros-mercado" :class="filtersOpen ? 'block' : 'hidden'">
+          <div class="max-w-md lg:sticky lg:top-24 lg:max-w-none">
             <div class="rounded-card border border-gray-100 bg-white p-5 shadow-soft">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-bold text-gray-900">Filtros</h2>

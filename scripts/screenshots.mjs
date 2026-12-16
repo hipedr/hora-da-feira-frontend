@@ -331,8 +331,9 @@ const shots = [
     width: 390,
     height: 844,
     mobile: true,
+    // 64 px do header fixo + respiro, para a vitrine não ficar escondida atrás dele.
     scrollTo: 'article[aria-labelledby^="produtor-"]',
-    scrollOffset: 16,
+    scrollOffset: 76,
   },
 ]
 
@@ -532,11 +533,18 @@ for (const shot of selected) {
     }
     if (shot.scrollTo) {
       const offset = shot.scrollOffset ?? 84
-      await evaluate(`(() => {
+      // `instant` ignora o scroll-behavior: smooth do CSS para a captura cair no ponto exato.
+      const scroll = `(() => {
         const element = document.querySelector(${JSON.stringify(shot.scrollTo)});
-        if (element) window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - ${offset});
+        if (element) {
+          window.scrollTo({
+            top: element.getBoundingClientRect().top + window.scrollY - ${offset},
+            behavior: 'instant',
+          });
+        }
         return true;
-      })()`)
+      })()`
+      await evaluate(scroll)
       await sleep(500)
     }
 

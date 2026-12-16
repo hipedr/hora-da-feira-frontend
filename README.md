@@ -258,8 +258,11 @@ cesta; veja [O que ficou fora](#o-que-ficou-fora).
 ### Comprador
 
 - Home com hero, categorias, destaques, cestas, produtores e “como funciona”.
-- Mercado com busca, filtros por categoria/orgânico/preço e ordenação.
+- Mercado com busca, filtros por categoria/orgânico/preço e ordenação. O painel
+  de filtros pode ser recolhido e expandido, com contador de filtros ativos.
 - Localização de entrega com bairro salvo e opção “usar minha localização”.
+- Compras recentes compactas em cartões menores, com adição ao carrinho em um
+  clique.
 - Descobertas do mercado separadas por produtor: cada vitrine mostra de 1 a 3
   produtos na horizontal conforme a tela e até 2 linhas por produtor. Dá para
   arrastar a vitrine (ou usar as setas) para revelar o restante, clicar no card
@@ -471,7 +474,7 @@ src/
   components/
     layout/           SiteHeader, SiteFooter, PublicLayout
     marketplace/      ProductCard, ProducerCard, ProducerShelf,
-                      DiscoveryProductCard
+                      DiscoveryProductCard, RecentPurchaseCard
     orders/           OrderTimeline
     tracking/         DeliveryMap
     ui/               BaseButton, BaseBadge, StarRating
@@ -504,6 +507,8 @@ public/photos/        fotos locais + CREDITS.md
   - busca sem resultados com recomendações;
   - descobertas por produtor: vitrines arrastáveis, 1–3 colunas e 1–2 linhas,
     clique no card abrindo a loja e rolagem vertical entre produtores;
+  - filtros recolhíveis no Mercado (com contador de filtros ativos) e compras
+    recentes compactas;
   - SQLite no navegador: importação do histórico, buscas e visualizações
     registradas e recomendações lidas do banco;
   - painel do produtor: pedidos, estoque, produtos, cestas, agenda, ganhos e
